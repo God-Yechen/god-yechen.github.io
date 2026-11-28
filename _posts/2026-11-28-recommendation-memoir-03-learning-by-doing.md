@@ -72,10 +72,8 @@ toc: false
 图纸上的设计，也终于变成了实际的实验装置。
 {: .prose-paragraph }
 
-![实验装置记录一](/assets/img/posts/2026-11-28-recommendation-memoir-03-learning-by-doing/experiment-apparatus-01.png)
-
-![实验装置记录二](/assets/img/posts/2026-11-28-recommendation-memoir-03-learning-by-doing/experiment-apparatus-02.png)
-{: .article-image style="max-width: 54.62963%; margin-inline: auto;" }
+![实验装置记录一](/assets/img/posts/2026-11-28-recommendation-memoir-03-learning-by-doing/experiment-apparatus-01.png) ![实验装置记录二](/assets/img/posts/2026-11-28-recommendation-memoir-03-learning-by-doing/experiment-apparatus-02.png)
+{: .apparatus-photos }
 
 这是我大学里第一个从想法走到实际装置的项目，前后花了大约三个月。怎么说呢，确实不容易，做项目也没有想象中那么简单。但当时我就是觉得，多坚持一点，多努力一点，多沟通一点，哪怕他做不好，可肯定做不坏。
 {: .prose-paragraph }

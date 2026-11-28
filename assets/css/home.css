@@ -1210,3 +1210,32 @@ article > .content a.img-link.w-75 {
   width: 75%;
   margin-inline: 0;
 }
+
+/* Keep the two apparatus photos on one row at equal height. */
+article > .content p.apparatus-photos {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 417px;
+  margin-inline: auto;
+  text-indent: 0;
+}
+article > .content p.apparatus-photos > a.popup.img-link:not(.normal):not(.left):not(.right) {
+  display: block;
+  flex: 283 1 0;
+  min-width: 0;
+  margin: 0;
+  left: auto;
+  transform: none;
+}
+article > .content p.apparatus-photos > a.popup.img-link:not(.normal):not(.left):not(.right):nth-of-type(2) {
+  flex-grow: 118;
+}
+article > .content p.apparatus-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
