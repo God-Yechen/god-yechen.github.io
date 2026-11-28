@@ -1,0 +1,8 @@
+省级底图与33个省级地区的下级行政区划：DataV.GeoAtlas
+https://geo.datav.aliyun.com/areas_v3/bound/{adcode}_full.json
+台湾县市边界补充：ronnywang/twgeojson twcounty2010.json（22县市边界，桃园名称更新为市）
+https://github.com/ronnywang/twgeojson
+下载日期：2026-11-29。地图是来源数据的快照，不用于行政界线认定。
+直辖市与港澳放大后显示区级名称，普通省份显示地级市／自治州等名称。
+所有边界文件随网站部署，浏览时无需向外部地图服务发送请求。
+台湾边界显示数据做了0.0005度的折线简化，以减少下载体积，原始来源链接见上。

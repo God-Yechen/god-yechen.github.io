@@ -11,24 +11,45 @@
 .personal-summary strong { color:#326b5a; font-size:1.6rem; margin-right:4px; }
 .personal-muted { margin-left:auto; font-size:.8rem; }
 .map-help,.map-credit { font-size:.78rem; }
-.travel-map-scroll { overflow-x:auto; border:1px solid #e4ece7; border-radius:16px; background:#f5f9f6; }
+.travel-map-scroll { overflow:hidden; border:1px solid #dfe9e2; border-radius:16px; background:#f4f8f5; }
 .travel-map { min-width:0; min-height:200px; }
-.travel-map svg { display:block; width:100%; height:auto; }
+.travel-map svg { display:block; width:100%; height:auto; touch-action:none; user-select:none; cursor:grab; }
+.travel-map svg:active { cursor:grabbing; }
 .map-loading { padding:32px; }
-.travel-province { fill:#dbe8db; stroke:#fff; stroke-width:1.1; cursor:pointer; transition:fill .15s; }
-.travel-province.is-selected { fill:#90bca3; }
-.travel-province.has-cities { fill:#aed0b3; }
-.travel-boundary { fill:#dbe8db; stroke:#8fa999; stroke-width:.6; }
-.travel-leader { fill:none; stroke:#b5c8bb; stroke-width:1; opacity:.55; pointer-events:none; }
-.travel-leader.is-selected { stroke:#2f8060; stroke-width:2; opacity:1; }
-.travel-capital { fill:#537b63; stroke:white; stroke-width:1; }
-.travel-capital-label { fill:#415b4b; font:12px sans-serif; pointer-events:none; paint-order:stroke; stroke:#f5f9f6; stroke-width:2.5; }
-.travel-callout { cursor:pointer; outline:none; }
-.travel-callout rect { fill:#fff; stroke:#e1eae2; }
-.travel-callout:hover rect,.travel-callout:focus rect,.travel-callout.is-selected rect { fill:#e8f2e8; stroke:#568d70; }
-.travel-callout-name { fill:#3e5b49; font:17px sans-serif; }
-.travel-callout-cities { fill:#82958a; font:14px sans-serif; }
-.map-selection { background:#f1f6f2; border-radius:10px; padding:14px 16px; margin-top:16px; font-size:.88rem; color:#486451; }
+.travel-province { fill:#dce8df; stroke:#fff; stroke-width:1; cursor:pointer; transition:fill .25s,opacity .25s; }
+.travel-province.has-cities { fill:#699a82; }
+.travel-province:hover,.travel-province:focus-visible { fill:#92b5a0; outline:none; stroke:#376b54; stroke-width:2; }
+.has-selection .travel-province:not(.is-selected) { fill:#e9efeb; opacity:.55; }
+.travel-province.is-selected { fill:#a8c9b5; stroke:#2d6e50; stroke-width:1.8; }
+.travel-boundary { fill:none; stroke:#829e8e; stroke-width:1; }
+.travel-province-label { fill:#3f6150; font-family:system-ui,sans-serif; paint-order:stroke; stroke:#f4f8f5; stroke-width:.8; stroke-linejoin:round; }
+.travel-sea-inset rect { fill:#f4f8f5; stroke:#b9cdbf; }
+.travel-sea-inset > text { fill:#708777; font:12px sans-serif; }
+.travel-toolbar { display:flex; justify-content:space-between; gap:10px; margin:16px 0 12px; flex-wrap:wrap; }
+.travel-province-select,.travel-controls button { background:#fff; color:#3f6353; border:1px solid #dce6df; border-radius:9px; padding:8px 12px; font:inherit; font-size:13px; min-height:40px; }
+.travel-province-select { max-width:100%; }
+.travel-controls { display:flex; gap:6px; }
+.travel-controls button { cursor:pointer; min-width:40px; }
+.travel-controls button:hover { background:#eef5f0; }
+.travel-legend { display:flex; gap:20px; margin:12px 0; color:#74877c; font-size:12px; }
+.travel-legend span { display:flex; align-items:center; gap:6px; }
+.travel-legend i { width:11px; height:11px; border-radius:3px; background:#dce8df; }
+.travel-legend span+span i { background:#699a82; }
+.map-selection { background:#f1f6f2; border-radius:12px; padding:18px 20px; margin-top:16px; font-size:.88rem; color:#486451; }
+.map-selection p { margin:8px 0 0; }
+.travel-city-links { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.travel-city-link { border:1px solid #bad4c4; border-radius:20px; padding:7px 16px; background:white; color:#34674e; text-decoration:underline; text-underline-offset:3px; cursor:pointer; font:inherit; }
+.travel-city-marker { cursor:pointer; fill:#255e43; }
+.travel-city-marker circle { stroke:white; vector-effect:non-scaling-stroke; stroke-width:2; }
+.travel-city-marker text { paint-order:stroke; stroke:white; stroke-width:.6; }
+.travel-city-dialog { position:fixed; margin:auto; inset:0; box-sizing:border-box; width:min(440px,calc(100vw - 32px)); max-height:80vh; overflow:auto; border:0; border-radius:20px; padding:32px; color:#3a5146; background:#fff; box-shadow:0 20px 80px #16392740; }
+.travel-city-dialog::backdrop { background:#142d2460; backdrop-filter:blur(4px); }
+.travel-dialog-close { position:absolute; top:16px; right:16px; border:0; border-radius:50%; width:22px; height:22px; background:#ff6058; color:#7d1d19; font:18px/20px sans-serif; cursor:pointer; padding:0; }
+.travel-city-details h2 { font-size:1.4rem; margin:8px 0 16px; }
+.travel-visit-count { color:#56806b; }
+.travel-visit-list { padding-left:20px; }
+.travel-visit-list li { padding:10px 0; }
+.travel-visit-list p { font-size:.88rem; margin:6px 0; }
 .map-credit { color:#7d8f83; margin-top:16px; }
 .life-list-wrap { overflow:auto; border:1px solid #e4ece7; border-radius:14px; }
 .personal-page .life-list { width:100%; margin:0; border:0; }
@@ -41,7 +62,7 @@
 .personal-page .life-empty { padding:70px 20px; text-align:center; color:#88978d; }
 @media(max-width:600px) { .personal-muted { margin-left:0; } .personal-page .personal-heading h1 { font-size:1.5rem; } }
 
-@media(max-width:600px) { .travel-map { min-width:1000px; } }
+
 
 #sidebar .shortcut-icon { display:block; width:18px; height:18px; flex-shrink:0; }
 /* Keep mobile shortcuts inside the profile card, matching desktop placement. */
@@ -83,3 +104,116 @@
 .growth-resume .growth-role-link { display:inline; padding:0; border:0; border-radius:0; background:transparent; color:var(--home-accent); font:inherit; line-height:1.7; text-align:left; text-decoration:underline; text-decoration-color:color-mix(in srgb,var(--home-accent) 35%,transparent); text-underline-offset:4px; cursor:pointer; }
 .growth-role-link svg { vertical-align:-1px; margin-left:3px; }
 .growth-resume .growth-role-link:hover { text-decoration-color:currentColor; }
+
+/* City boundaries use the same projection as the province outline. */
+.travel-region { fill:transparent; stroke:#eaf4ed; stroke-width:1; pointer-events:all; cursor:grab; }
+.travel-region.has-cities { fill:#427e5e; fill-opacity:.58; }
+.travel-region-name { fill:#345947; font-family:system-ui,sans-serif; cursor:pointer; paint-order:stroke; stroke:#f4f8f5; stroke-width:.12; }
+.travel-region-name[data-visited="true"] { fill:#17452e; font-weight:700; text-decoration:underline; }
+.travel-region-name:hover,.travel-region-name:focus { fill:#123b26; text-decoration:underline; outline:none; }
+.travel-detail-status { min-height:1.5em; margin:8px 0; color:#6d8175; font-size:12px; }
+.travel-map-scroll .travel-province-label { stroke:none; }
+.travel-map-scroll .travel-region-labels { isolation:isolate; }
+@media(max-width:600px) { .travel-map svg { min-height:340px; } }
+
+/* Footprints: quiet base map, lit cities and a compact travel journal. */
+[data-footprints] .personal-heading { border-bottom:0; padding-bottom:4px; }
+[data-footprints] .personal-heading p { margin-bottom:12px; }
+[data-footprints] .map-help { margin:8px 0 14px; font-size:12px; }
+[data-footprints] .travel-map-scroll { position:relative; background:#f4f7f3; border-color:#e5ece6; border-radius:20px; }
+[data-footprints] .travel-map { padding-top:92px; }
+[data-footprints] .travel-map svg { background:radial-gradient(ellipse at 50% 45%,#f9fbf7 0%,#eff4f0 100%); }
+[data-footprints] .travel-map-stats { position:absolute; z-index:2; top:20px; left:22px; display:flex; gap:22px; margin:0; padding:0; color:#74887c; font-size:11px; pointer-events:none; }
+[data-footprints] .travel-map-stats > span { display:grid; gap:1px; text-align:left; }
+[data-footprints] .travel-map-stats strong { margin:0; font:600 30px/1.2 system-ui,sans-serif; color:#286147; }
+[data-footprints] .travel-map-stats .personal-muted { display:none; }
+[data-footprints] .travel-toolbar { position:absolute; top:19px; right:20px; z-index:3; display:block; margin:0; text-align:right; }
+[data-footprints] .travel-map-context { color:#789083; font-size:11px; margin-bottom:7px; }
+[data-footprints] .travel-province-select { min-height:32px; height:32px; padding:3px 8px; max-width:160px; border-color:#dae5dd; background:#ffffffc9; font-size:12px; }
+[data-footprints] .travel-controls { position:absolute; bottom:18px; right:18px; z-index:3; padding:4px; border:1px solid #dee8e0; background:#fffffff0; border-radius:12px; box-shadow:0 3px 14px #214e3510; }
+[data-footprints] .travel-controls button { border:0; padding:5px 9px; min-width:34px; min-height:34px; background:transparent; }
+[data-footprints] .travel-legend { position:absolute; bottom:24px; left:22px; z-index:2; margin:0; gap:16px; font-size:11px; pointer-events:none; }
+[data-footprints] .travel-legend i { background:#e2eae1; }
+[data-footprints] .travel-legend span+span i { background:#3e8060; box-shadow:0 0 0 3px #3e806014; }
+[data-footprints] .travel-province { fill:#e1e9e0; stroke:#fbfdf9; stroke-width:1.1; transition:fill .4s,opacity .4s; }
+[data-footprints] .travel-province.has-cities { fill:#c0d8c7; }
+[data-footprints] .travel-province:focus-visible { fill:#d1e0d3; stroke:#86ad94; stroke-width:1.3; }
+[data-footprints] .travel-province.is-selected { fill:#e2ece1; stroke:#648b73; stroke-width:1.8; }
+[data-footprints] .has-selection .travel-province:not(.is-selected) { fill:#e8eee7; opacity:.45; }
+[data-footprints] .travel-province-label { fill:#6b8170; }
+[data-footprints] .travel-region { stroke:#b6cbbb; stroke-width:.8; stroke-opacity:var(--travel-detail,0); fill:transparent; }
+[data-footprints] .travel-region.has-cities { fill:#3e8060; fill-opacity:.88; stroke:#84ae94; stroke-opacity:1; }
+[data-footprints] .is-overview .travel-region:not(.has-cities) { pointer-events:none; }
+[data-footprints] .travel-region-name { fill:#778c7d; stroke:none; }
+[data-footprints] .travel-region-name[data-visited="true"] { fill:#205c40; stroke:#f7faf6; paint-order:stroke; font-weight:650; text-decoration:none; }
+[data-footprints] .travel-region-name:hover,[data-footprints] .travel-region-name:focus-visible { fill:#1c5b3c; text-decoration:underline; }
+[data-footprints] .travel-region-name[data-visited="true"]:hover { text-decoration:underline; }
+[data-footprints] .travel-sea-inset rect { fill:#f4f7f3; stroke:#cbdacf; }
+[data-footprints] .travel-sea-inset { opacity:.85; }
+.travel-sr-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+[data-footprints] .map-selection { margin-top:24px; padding:0; background:transparent; color:#3d6050; }
+.travel-memory-eyebrow { display:block; color:#8ba091; font:10px/1.6 system-ui,sans-serif; letter-spacing:.17em; }
+[data-footprints] .map-selection h2 { font-size:20px; margin:6px 0 10px; font-weight:600; }
+[data-footprints] .travel-empty-copy { color:#8a9b8f; font-size:13px; line-height:1.9; margin:10px 0 18px; }
+[data-footprints] .travel-province-meta { font-size:12px; color:#7c9283; }
+.travel-memory-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-top:16px; }
+.travel-memory-card { display:flex; flex-direction:column; gap:9px; padding:19px; text-align:left; color:#315d45; border:1px solid #e1eae2; border-radius:14px; background:linear-gradient(140deg,#f4f8f2,#fff); font:inherit; cursor:pointer; transition:transform .2s,box-shadow .2s; }
+.travel-memory-card:hover { transform:translateY(-2px); box-shadow:0 8px 22px #1d4c3010; }
+.travel-memory-card:focus-visible { outline:2px solid #588f6b; outline-offset:3px; }
+.travel-memory-card strong { font-size:18px; font-weight:600; }
+.travel-card-province,.travel-card-visits { font-size:11px; color:#829888; }
+.travel-city-dialog { padding:34px; border:1px solid #e3ebe4; }
+.travel-city-details .travel-visit-count { display:inline-block; background:#edf5eb; color:#38704e; padding:7px 12px; border-radius:9px; font-size:13px; margin:0 0 18px; }
+.travel-memory-range { display:flex; flex-wrap:wrap; gap:8px 18px; color:#8a9c8e; font-size:11px; border-bottom:1px solid #e8eee8; padding-bottom:18px; }
+.travel-memory-empty { color:#879b8d; font-size:13px; line-height:1.9; }
+.travel-visit-list { list-style:none; padding-left:17px; margin-top:20px; border-left:1px solid #dce9df; }
+.travel-visit-list li { position:relative; padding:0 0 24px 10px; }
+.travel-visit-list li::before { content:''; position:absolute; width:7px; height:7px; border-radius:50%; background:#619171; left:-21px; top:7px; box-shadow:0 0 0 4px #eff5ed; }
+.travel-visit-list strong { font-size:13px; font-weight:500; }
+.travel-visit-list p { color:#7c9283; font-size:12px; }
+@media(max-width:600px) {
+ [data-footprints] .travel-map-stats { left:16px; top:18px; gap:16px; font-size:10px; }
+ [data-footprints] .travel-map-stats strong { font-size:26px; }
+ [data-footprints] .travel-toolbar { right:14px; top:17px; }
+ [data-footprints] .travel-province-select { max-width:126px; font-size:11px; }
+ [data-footprints] .travel-map-context { font-size:10px; }
+ [data-footprints] .travel-map { padding-top:82px; }
+ [data-footprints] .travel-map svg { min-height:350px; }
+ [data-footprints] .travel-legend { bottom:25px; left:14px; gap:9px; font-size:10px; }
+ [data-footprints] .travel-controls { bottom:15px; right:12px; }
+ [data-footprints] .travel-controls button { min-width:30px; min-height:32px; padding:4px 7px; font-size:12px; }
+ .travel-memory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .travel-memory-card { padding:14px; }
+ .travel-city-dialog { padding:30px 24px; }
+ [data-footprints] .map-help { font-size:0; }
+ [data-footprints] .map-help::after { content:'双指缩放 · 拖动探索 · 点城市查看记录'; font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { .travel-memory-card { transition:none; } .travel-memory-card:hover { transform:none; } }
+
+/* Province borders sit above city fills and remain opaque when other regions fade. */
+[data-footprints] .travel-province-outline { fill:none; stroke:#76917f; stroke-width:1.25; stroke-linejoin:round; stroke-linecap:round; opacity:1; pointer-events:none; }
+[data-footprints] .travel-province-outline.is-selected { stroke:#456f54; stroke-width:1.6; }
+[data-footprints] .travel-region { stroke:#b6cbbb; stroke-width:.65; }
+
+/* Replace the browser's rectangular SVG focus ring; dragging never draws it. */
+[data-footprints] .travel-map svg:focus { outline:none; }
+[data-footprints] .travel-map svg:focus-visible { outline:2px solid #799b85; outline-offset:-3px; }
+[data-footprints] .travel-map svg:active,
+[data-footprints] .travel-map svg:active :focus { outline:none; }
+[data-footprints] .travel-city-marker:focus { outline:none; }
+[data-footprints] .travel-city-marker:focus-visible circle { stroke:#2d6e50; stroke-width:3; }
+
+/* SVG provinces can receive a separate native focus ring around their bounding box. */
+[data-footprints] .travel-map svg :focus,
+[data-footprints] .travel-map svg :focus-visible { outline:none !important; }
+[data-footprints] .travel-province:focus-visible { stroke:#2d6e50; stroke-width:2.5; }
+[data-footprints] .travel-region-name:focus-visible { fill:#1c5b3c; text-decoration:underline; }
+
+[data-footprints] .travel-province { cursor:grab; }
+[data-footprints] .travel-map svg:active .travel-province { cursor:grabbing; }
+
+[data-footprints] .travel-province.has-urban-visit { fill:#3e8060; }
+[data-footprints] .travel-urban-dot { fill:#316c4c; stroke:#f7faf6; stroke-width:1; vector-effect:non-scaling-stroke; }
+[data-footprints] .travel-urban-name { font-weight:600; }
+
+[data-footprints] .travel-region-name[data-city-lit="true"] { fill:#f5fbf4; }

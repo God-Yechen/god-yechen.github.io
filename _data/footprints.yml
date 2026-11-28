@@ -1,13 +1,22 @@
+# 城市记录支持名称和到访日期；仅填写真正去过的城市。示例（不要原样添加）：
+# cities:
+#   - name: 城市名称
+#     coordinates: [经度, 纬度]  # 可选；填写后在选中的省份地图上标记
+#     visits:
+#       - date: 2026-01-01
+#         end_date: 2026-01-03  # 可选
+#         note: 旅行备注         # 可选
+# 未补充时保留 cities: []。也兼容 cities: [城市名称]，到访次数与时间显示待补充。
 # cities 只填写你真正去过的城市，例如 cities: [青岛, 烟台]。空数组表示暂未记录。
 provinces:
   - code: 110000
     name: 北京市
     capital: 北京
-    cities: []
+    cities: [北京]
   - code: 120000
     name: 天津市
     capital: 天津
-    cities: []
+    cities: [天津]
   - code: 130000
     name: 河北省
     capital: 石家庄
@@ -23,7 +32,7 @@ provinces:
   - code: 210000
     name: 辽宁省
     capital: 沈阳
-    cities: []
+    cities: [大连, 丹东, 鞍山, 沈阳, 营口, 盘锦]
   - code: 220000
     name: 吉林省
     capital: 长春
@@ -35,15 +44,15 @@ provinces:
   - code: 310000
     name: 上海市
     capital: 上海
-    cities: []
+    cities: [上海]
   - code: 320000
     name: 江苏省
     capital: 南京
-    cities: []
+    cities: [南京]
   - code: 330000
     name: 浙江省
     capital: 杭州
-    cities: []
+    cities: [杭州]
   - code: 340000
     name: 安徽省
     capital: 合肥
@@ -51,7 +60,7 @@ provinces:
   - code: 350000
     name: 福建省
     capital: 福州
-    cities: []
+    cities: [福州]
   - code: 360000
     name: 江西省
     capital: 南昌
@@ -59,11 +68,11 @@ provinces:
   - code: 370000
     name: 山东省
     capital: 济南
-    cities: []
+    cities: [青岛, 烟台, 威海, 潍坊, 淄博, 济南, 东营, 枣庄, 临沂, 泰安]
   - code: 410000
     name: 河南省
     capital: 郑州
-    cities: []
+    cities: [安阳]
   - code: 420000
     name: 湖北省
     capital: 武汉
@@ -107,15 +116,15 @@ provinces:
   - code: 610000
     name: 陕西省
     capital: 西安
-    cities: []
+    cities: [西安]
   - code: 620000
     name: 甘肃省
     capital: 兰州
-    cities: []
+    cities: [兰州]
   - code: 630000
     name: 青海省
     capital: 西宁
-    cities: []
+    cities: [西宁]
   - code: 640000
     name: 宁夏回族自治区
     capital: 银川
@@ -131,8 +140,8 @@ provinces:
   - code: 810000
     name: 香港特别行政区
     capital: 香港
-    cities: []
+    cities: [香港]
   - code: 820000
     name: 澳门特别行政区
     capital: 澳门
-    cities: []
+    cities: [澳门]
