@@ -72,7 +72,7 @@ provinces:
   - code: 410000
     name: 河南省
     capital: 郑州
-    cities: [安阳]
+    cities: [安阳, 新乡]
   - code: 420000
     name: 湖北省
     capital: 武汉
