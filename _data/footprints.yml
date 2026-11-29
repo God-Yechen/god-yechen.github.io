@@ -108,7 +108,7 @@ provinces:
   - code: 530000
     name: 云南省
     capital: 昆明
-    cities: []
+    cities: [昆明, 丽江]
   - code: 540000
     name: 西藏自治区
     capital: 拉萨
