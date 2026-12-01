@@ -1,0 +1,47 @@
+/* Scoped to the public blog archive dialog. */
+.blog-archive-dialog { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); overflow-y:auto; overscroll-behavior:contain; border:1px solid #e1e9e2; border-radius:22px; padding:30px 34px 24px; background:var(--home-card-bg,#fff); color:var(--text-color,#334c3e); box-shadow:0 24px 90px #12302635; }
+.blog-archive-dialog::backdrop { background:#193b2f66; backdrop-filter:blur(5px); }
+.blog-archive-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.blog-archive-eyebrow { color:#8ca18f; font:10px/1.6 system-ui,sans-serif; letter-spacing:.18em; }
+.blog-archive-header h2 { margin:5px 0 0; font-size:25px; font-weight:600; }
+.blog-archive-header .sidebar-contact-close { margin:-6px -9px 0 0; flex-shrink:0; }
+.blog-archive-intro { font-size:13px; line-height:1.95; color:#819184; margin:17px 0 22px; }
+.blog-archive-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; background:color-mix(in srgb,var(--home-accent,#3e8060) 6%,transparent); border:1px solid color-mix(in srgb,var(--home-accent,#3e8060) 10%,transparent); border-radius:14px; padding:18px 6px; }
+.blog-archive-stats > div { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.blog-archive-stats strong { font:600 27px/1.2 system-ui,sans-serif; color:var(--home-accent,#3e8060); font-variant-numeric:tabular-nums; }
+.blog-archive-stats span { font-size:11px; color:#839686; }
+.blog-archive-origin { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px 12px; margin:16px 0 27px; font-size:11px; color:#8b9b8f; }
+.blog-archive-origin time { font-variant-numeric:tabular-nums; color:var(--text-color,#496451); }
+.blog-archive-origin small { flex-basis:100%; font-size:10px; }
+.blog-archive-history h3 { font-size:14px; margin:0 0 20px; font-weight:600; }
+.blog-archive-history ol { list-style:none; padding:0; margin:0; }
+.blog-archive-history li { position:relative; display:grid; grid-template-columns:86px minmax(0,1fr); gap:15px; padding:0 0 24px 18px; margin-left:3px; border-left:1px solid #dce7dd; }
+.blog-archive-history li::before { content:''; position:absolute; width:7px; height:7px; top:5px; left:-4px; border-radius:50%; background:#6c9977; box-shadow:0 0 0 4px var(--home-card-bg,#fff); }
+.blog-archive-history li:first-child::before { background:#3e8060; box-shadow:0 0 0 4px #edf4ed; }
+.blog-archive-history li:last-child { border-color:transparent; padding-bottom:4px; }
+.blog-archive-history time { color:#8da090; font:11px/1.7 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.blog-archive-history h4 { margin:0 0 7px; font-size:13px; line-height:1.5; font-weight:600; }
+.blog-archive-history p { margin:0; color:#839187; font-size:12px; line-height:1.9; }
+.blog-archive-footer { border-top:1px solid #e8eee8; padding-top:17px; margin-top:22px; color:#95a297; font-size:11px; text-align:center; }
+@media(max-width:600px) { .blog-archive-dialog { padding:25px 21px 20px; border-radius:19px; max-height:calc(100dvh - 28px); } .blog-archive-header h2 { font-size:23px; } .blog-archive-intro { font-size:12px; } .blog-archive-history li { grid-template-columns:minmax(0,1fr); gap:5px; padding-left:18px; } .blog-archive-stats strong { font-size:24px; } .blog-archive-stats span { font-size:10px; } }
+
+/* A mechanical split-flap clock, drawn with CSS so the digits stay crisp. */
+.blog-flip-clock { --flip-width:42px; --flip-height:62px; --flip-type:44px; margin:0 0 15px; padding:18px 18px 16px; border:1px solid #65654e; border-radius:15px; background:linear-gradient(135deg,#3a3f33,#23281f); box-shadow:inset 0 1px 1px #ffffff20,0 5px 14px #19231818; color:#eee7d1; }
+.blog-flip-caption { display:flex; justify-content:space-between; gap:8px; margin:0 1px 17px; color:#b5b49b; font-size:11px; letter-spacing:.05em; }
+.blog-flip-caption span+span { font:8px/1.7 system-ui,sans-serif; letter-spacing:.15em; color:#91947e; }
+.blog-flip-groups { display:flex; align-items:flex-start; justify-content:center; gap:13px; }
+.blog-flip-group { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.blog-flip-digits { display:flex; gap:3px; }
+.blog-flip-digit { position:relative; display:block; flex-shrink:0; width:var(--flip-width); height:var(--flip-height); perspective:220px; border-radius:5px; background:#171b15; box-shadow:0 3px 3px #0007; font:600 var(--flip-type)/var(--flip-height) ui-monospace,'Cascadia Mono',Consolas,monospace; font-variant-numeric:tabular-nums; text-align:center; color:#eee7d1; }
+.blog-flip-digit::after { content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:#080c09b0; box-shadow:0 1px #ffffff0a; z-index:5; pointer-events:none; }
+.blog-flip-half { position:absolute; left:0; display:block; width:100%; height:50%; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.blog-flip-half > span { display:block; width:100%; height:var(--flip-height); line-height:var(--flip-height); }
+.blog-flip-top,.blog-flip-turn-top { top:0; border-radius:5px 5px 0 0; background:linear-gradient(#383c31,#30352a); }
+.blog-flip-bottom,.blog-flip-turn-bottom { top:50%; border-radius:0 0 5px 5px; background:linear-gradient(#292e24,#32372c); }
+.blog-flip-bottom > span,.blog-flip-turn-bottom > span { transform:translateY(-50%); }
+.blog-flip-turn-top { z-index:3; transform-origin:center bottom; }
+.blog-flip-turn-bottom { z-index:4; transform-origin:center top; }
+.blog-flip-unit { color:#b0b49e; font-size:10px; letter-spacing:.15em; }
+.blog-clock-readout { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:600px) { .blog-flip-clock { --flip-width:22px; --flip-height:39px; --flip-type:28px; padding:14px 10px 12px; border-radius:12px; } .blog-flip-groups { gap:8px; } .blog-flip-digits { gap:2px; } .blog-flip-group { gap:7px; } .blog-flip-caption { margin-bottom:13px; font-size:10px; } .blog-flip-caption span+span { font-size:6px; letter-spacing:.1em; } .blog-flip-unit { font-size:9px; } }
+@media(max-width:360px) { .blog-flip-clock { --flip-width:19px; --flip-type:24px; padding-left:8px; padding-right:8px; } .blog-flip-groups { gap:6px; } }

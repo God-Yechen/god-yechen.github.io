@@ -17,7 +17,7 @@
   url: /bucket-list/
   noblank: true
 - type: menu
-  label: 菜单按钮
+  label: 博客档案
   icon: "fas fa-bars"
   url: "#personal-menu-dialog"
   noblank: true

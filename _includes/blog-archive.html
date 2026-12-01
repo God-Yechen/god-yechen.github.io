@@ -1,0 +1,40 @@
+{% assign archive = site.data.blog_archive %}
+{% assign archive_posts = site.posts | where_exp: 'post', 'post.hidden != true' | where_exp: 'post', 'post.published != false' %}
+{% assign archive_columns = site.data.category_sections %}
+{% for post in archive_posts %}
+  {% for name in post.categories %}
+    {% unless archive_columns contains name %}{% assign archive_columns = archive_columns | push: name %}{% endunless %}
+  {% endfor %}
+{% endfor %}
+{% assign archive_milestones = archive.milestones | sort: 'date' | reverse %}
+<dialog id="personal-menu-dialog" class="blog-archive-dialog" aria-labelledby="blog-archive-title" data-blog-archive-dialog data-start-date="{{ archive.started_on | escape }}" data-start-time="{{ archive.started_at | escape }}">
+  <header class="blog-archive-header">
+    <div><span class="blog-archive-eyebrow">THE BLOG JOURNAL</span><h2 id="blog-archive-title">博客档案</h2></div>
+    <button type="button" class="sidebar-contact-close" data-blog-archive-close aria-label="关闭博客档案" title="关闭" autofocus><span aria-hidden="true"></span></button>
+  </header>
+  <p class="blog-archive-intro">{{ archive.intro | escape }}</p>
+  <section class="blog-flip-clock" aria-labelledby="blog-flip-title">
+    <div class="blog-flip-caption"><span id="blog-flip-title">我们一起走过</span><span>EVERY SECOND COUNTS</span></div>
+    <div class="blog-flip-groups" aria-hidden="true">
+      <div class="blog-flip-group"><div class="blog-flip-digits" data-flip-unit="days"></div><span class="blog-flip-unit">天</span></div>
+      <div class="blog-flip-group"><div class="blog-flip-digits" data-flip-unit="hours"></div><span class="blog-flip-unit">时</span></div>
+      <div class="blog-flip-group"><div class="blog-flip-digits" data-flip-unit="minutes"></div><span class="blog-flip-unit">分</span></div>
+      <div class="blog-flip-group"><div class="blog-flip-digits" data-flip-unit="seconds"></div><span class="blog-flip-unit">秒</span></div>
+    </div>
+    <output class="blog-clock-readout" data-blog-elapsed role="timer" aria-live="off" aria-atomic="true">正在展开时间……</output>
+    <noscript>启用 JavaScript 后可查看实时累计时间。</noscript>
+  </section>
+  <div class="blog-archive-stats" aria-label="博客概况">
+    <div><strong>{{ archive_posts.size }}</strong><span>公开文章</span></div>
+    <div><strong>{{ archive_columns.size }}</strong><span>公开专栏</span></div>
+    <div><strong>{{ archive_milestones.size }}</strong><span>里程碑</span></div>
+  </div>
+  <div class="blog-archive-origin"><span>建站起点</span><time datetime="{{ archive.started_at | escape }}">{{ archive.started_on | replace: '-', '.' }} 00:00（北京时间）</time><small>{{ archive.start_note | escape }}</small></div>
+  <section class="blog-archive-history" aria-labelledby="blog-archive-history-title">
+    <h3 id="blog-archive-history-title">一路更新</h3>
+    <ol>{% for item in archive_milestones %}
+      <li><time datetime="{{ item.date | escape }}">{{ item.date | replace: '-', '.' }}</time><div><h4>{{ item.title | escape }}</h4><p>{{ item.text | escape }}</p></div></li>
+    {% endfor %}</ol>
+  </section>
+  <footer class="blog-archive-footer">{{ archive.closing | escape }}</footer>
+</dialog>
