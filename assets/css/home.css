@@ -1239,3 +1239,65 @@ article > .content p.apparatus-photos img {
   width: 100%;
   height: auto;
 }
+
+/* Keep desktop navigation alongside the article as the page scrolls. */
+@media (min-width: 768px) {
+  .home-page #sidebar {
+    position: sticky;
+    top: 1.25rem;
+    align-self: start;
+    max-height: calc(100dvh - 2.5rem);
+  }
+  .home-page #sidebar .profile-wrapper,
+  .home-page #sidebar .sidebar-bottom {
+    flex-shrink: 0;
+  }
+  .home-page #sidebar > nav {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+/* A quiet footer below the complete desktop/mobile content layout. */
+.home-page .home-footer-row {
+  justify-content: center;
+  margin: 2rem 0 0 !important;
+}
+.home-page #tail-wrapper { width: 100%; }
+.home-page #tail-wrapper .site-footer {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 .75rem 2rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--text-muted-color, #7d8e81);
+  font-size: .75rem;
+  line-height: 1.8;
+}
+.home-page #tail-wrapper .site-footer p { margin: 0; text-align: center; }
+.home-page #tail-wrapper .site-footer p + p { font-size: .7rem; opacity: .8; }
+.home-page #tail-wrapper .site-footer a {
+  color: inherit;
+  font-weight: 400;
+  text-decoration: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+.home-page #tail-wrapper .site-footer a:hover { color: var(--home-accent); }
+.home-page #tail-wrapper .site-footer a:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
