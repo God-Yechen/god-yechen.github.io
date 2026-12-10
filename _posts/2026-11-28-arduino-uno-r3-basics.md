@@ -1,6 +1,6 @@
 ---
 title: "Arduino Uno R3 入门：从接线到读出第一组数据"
-date: 2026-11-28 00:00:00 +0800
+date: 2026-12-11 00:00:00 +0800
 categories: [教程]
 description: "用物理实验竞赛里的差压传感器做例子，把一组读数送到电脑上。"
 description_style: quote
