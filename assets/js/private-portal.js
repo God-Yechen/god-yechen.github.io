@@ -70,7 +70,19 @@
     const list = document.querySelector('#sidebar nav > ul');
     for(const [id,page] of Object.entries(state.data.privatePages || {})) {
       if(state.data.visibility?.[id]!=='private')continue;
-      const row=node('li','nav-item');row.dataset.privateNavigation='';const entry=node('a','nav-link',page.title);entry.href='#'+encodeURIComponent(id);entry.dataset.vaultView=id;row.append(entry);list?.append(row);
+      const row=node('li','nav-item');row.dataset.privateNavigation='';
+      const entry=node('a','nav-link');entry.href='#'+encodeURIComponent(id);entry.dataset.vaultView=id;
+      if (id === 'page:/growth-resume/') {
+        const ns = 'http://www.w3.org/2000/svg';
+        const icon = node('i','fa-fw private-resume-icon');icon.setAttribute('aria-hidden','true');
+        const svg = document.createElementNS(ns, 'svg');
+        for (const [key,value] of Object.entries({viewBox:'0 0 24 24',width:19,height:19,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'})) svg.setAttribute(key,value);
+        const border = document.createElementNS(ns,'rect');
+        for (const [key,value] of Object.entries({x:5,y:3,width:14,height:18,rx:2})) border.setAttribute(key,value);
+        const lines = document.createElementNS(ns,'path');lines.setAttribute('d','M9 8h6M9 12h6M9 16h4');
+        svg.append(border,lines);icon.append(svg);entry.append(icon,node('span','',page.title));
+      } else entry.textContent = page.title;
+      row.append(entry);list?.append(row);
     }
     document.querySelectorAll('#sidebar a[href="/"], .home-navbar a[href="/"]').forEach(link => {
       link.dataset.privateHome = ''; link.dataset.vaultView = 'recent';
