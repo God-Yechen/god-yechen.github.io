@@ -1,28 +1,28 @@
 /* Scoped to the public blog archive dialog. */
-.blog-archive-dialog { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); overflow-y:auto; overscroll-behavior:contain; border:1px solid #e1e9e2; border-radius:22px; padding:30px 34px 24px; background:var(--home-card-bg,#fff); color:var(--text-color,#334c3e); box-shadow:0 24px 90px #12302635; }
-.blog-archive-dialog::backdrop { background:#193b2f66; backdrop-filter:blur(5px); }
+.blog-archive-dialog { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--home-card-border); border-radius:22px; padding:30px 34px 24px; background:var(--home-card-bg,#fff); color:var(--text-color,#334c3e); box-shadow:0 24px 90px #17395735; }
+.blog-archive-dialog::backdrop { background:#102c4966; backdrop-filter:blur(5px); }
 .blog-archive-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
-.blog-archive-eyebrow { color:#8ca18f; font:10px/1.6 system-ui,sans-serif; letter-spacing:.18em; }
+.blog-archive-eyebrow { color:var(--text-muted-color); font:10px/1.6 system-ui,sans-serif; letter-spacing:.18em; }
 .blog-archive-header h2 { margin:5px 0 0; font-size:25px; font-weight:600; }
 .blog-archive-header .sidebar-contact-close { margin:-6px -9px 0 0; flex-shrink:0; }
-.blog-archive-intro { font-size:13px; line-height:1.95; color:#819184; margin:17px 0 22px; }
+.blog-archive-intro { font-size:13px; line-height:1.95; color:var(--text-muted-color); margin:17px 0 22px; }
 .blog-archive-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; background:color-mix(in srgb,var(--home-accent,#3e8060) 6%,transparent); border:1px solid color-mix(in srgb,var(--home-accent,#3e8060) 10%,transparent); border-radius:14px; padding:18px 6px; }
 .blog-archive-stats > div { display:flex; flex-direction:column; align-items:center; gap:6px; }
 .blog-archive-stats strong { font:600 27px/1.2 system-ui,sans-serif; color:var(--home-accent,#3e8060); font-variant-numeric:tabular-nums; }
-.blog-archive-stats span { font-size:11px; color:#839686; }
-.blog-archive-origin { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px 12px; margin:16px 0 27px; font-size:11px; color:#8b9b8f; }
+.blog-archive-stats span { font-size:11px; color:var(--text-muted-color); }
+.blog-archive-origin { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px 12px; margin:16px 0 27px; font-size:11px; color:var(--text-muted-color); }
 .blog-archive-origin time { font-variant-numeric:tabular-nums; color:var(--text-color,#496451); }
 .blog-archive-origin small { flex-basis:100%; font-size:10px; }
 .blog-archive-history h3 { font-size:14px; margin:0 0 20px; font-weight:600; }
 .blog-archive-history ol { list-style:none; padding:0; margin:0; }
-.blog-archive-history li { position:relative; display:grid; grid-template-columns:86px minmax(0,1fr); gap:15px; padding:0 0 24px 18px; margin-left:3px; border-left:1px solid #dce7dd; }
-.blog-archive-history li::before { content:''; position:absolute; width:7px; height:7px; top:5px; left:-4px; border-radius:50%; background:#6c9977; box-shadow:0 0 0 4px var(--home-card-bg,#fff); }
-.blog-archive-history li:first-child::before { background:#3e8060; box-shadow:0 0 0 4px #edf4ed; }
+.blog-archive-history li { position:relative; display:grid; grid-template-columns:86px minmax(0,1fr); gap:15px; padding:0 0 24px 18px; margin-left:3px; border-left:1px solid var(--home-card-border); }
+.blog-archive-history li::before { content:''; position:absolute; width:7px; height:7px; top:5px; left:-4px; border-radius:50%; background:color-mix(in srgb,var(--home-accent) 60%,var(--home-card-bg)); box-shadow:0 0 0 4px var(--home-card-bg,#fff); }
+.blog-archive-history li:first-child::before { background:var(--home-accent); box-shadow:0 0 0 4px var(--home-tint); }
 .blog-archive-history li:last-child { border-color:transparent; padding-bottom:4px; }
-.blog-archive-history time { color:#8da090; font:11px/1.7 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.blog-archive-history time { color:var(--text-muted-color); font:11px/1.7 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
 .blog-archive-history h4 { margin:0 0 7px; font-size:13px; line-height:1.5; font-weight:600; }
-.blog-archive-history p { margin:0; color:#839187; font-size:12px; line-height:1.9; }
-.blog-archive-footer { border-top:1px solid #e8eee8; padding-top:17px; margin-top:22px; color:#95a297; font-size:11px; text-align:center; }
+.blog-archive-history p { margin:0; color:var(--text-muted-color); font-size:12px; line-height:1.9; }
+.blog-archive-footer { border-top:1px solid var(--home-card-border); padding-top:17px; margin-top:22px; color:var(--text-muted-color); font-size:11px; text-align:center; }
 @media(max-width:600px) { .blog-archive-dialog { padding:25px 21px 20px; border-radius:19px; max-height:calc(100dvh - 28px); } .blog-archive-header h2 { font-size:23px; } .blog-archive-intro { font-size:12px; } .blog-archive-history li { grid-template-columns:minmax(0,1fr); gap:5px; padding-left:18px; } .blog-archive-stats strong { font-size:24px; } .blog-archive-stats span { font-size:10px; } }
 
 /* A mechanical split-flap clock, drawn with CSS so the digits stay crisp. */
