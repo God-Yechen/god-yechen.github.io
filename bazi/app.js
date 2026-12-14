@@ -54,6 +54,7 @@ function correction(s){
   return Solar.fromYmdHms(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate(),t.getUTCHours(),t.getUTCMinutes(),t.getUTCSeconds())
 }
 function read(){
+  const gender=Number($('entry').elements.gender.value);
   if(mode==='manual'){
     const p=seq(4,i=>$('p'+i).value.trim());
     p.forEach((s,i)=>{if(!U.JIA_ZI.includes(s))throw Error(titles[i]+'不在六十甲子中，请检查干支。')});
@@ -62,21 +63,21 @@ function read(){
     if(mg!==p[1][0])throw Error('按五虎遁，'+p[0][0]+'年对应的月柱应为'+mg+p[1][1]+'。');
     const tg=G[(G.indexOf(p[2][0])*2+ti)%10];
     if(tg!==p[3][0]&&!(ti===0&&G[(G.indexOf(tg)+2)%10]===p[3][0]))throw Error('按五鼠遁，该时柱应为'+tg+p[3][1]+'。');
-    return {p,dm:p[2][0],meta:'<span class="badge">手填四柱</span>仅分析所填干支，未反查历法日期。'}
+    return {p,gender,dm:p[2][0],meta:'<span class="badge">手填四柱</span>按所填干支分析，未反查历法日期。'}
   }
   const solar=civil(),lunar=solar.getLunar(),e=lunar.getEightChar(),adjust=$('trueTime').checked,zi=$('zi').checked;
   const local=adjust?correction(solar):solar,ed=adjust?local.getLunar().getEightChar():e;
   ed.setSect(zi?1:2);
   const p=[e.getYear(),e.getMonth(),ed.getDay(),ed.getTime()];
-  const g=+$('entry').elements.gender.value,yun=e.getYun(g,1),periods=yun.getDaYun(9).slice(1);
+  const g=gender,yun=e.getYun(g,1),periods=yun.getDaYun(9).slice(1);
   const meta='<span class="badge">'+(g?'乾造':'坤造')+'</span><span>公历 '+solar.toYmdHms().slice(0,16)+'</span><span>农历 '+lunar.toString()+'</span>'+(adjust?'<span>真太阳时约 '+local.toYmdHms().slice(0,16)+'</span>':'');
-  return {p,dm:p[2][0],meta,solar,lunar,yun,periods,zi,adjust}
+  return {p,gender,dm:p[2][0],meta,solar,lunar,yun,periods,zi,adjust}
 }
 function report(err){$('error').hidden=false;$('error').textContent=err.message||'请核对输入的日期。'}
 function run(scroll=false,sample=false){
   try{
     const next=read();state=next;state.example=sample;tab=tab===4?4:0;period=0;
-    if(state.periods){const now=new Date().getFullYear(),i=state.periods.findIndex(a=>a.getStartYear()<=now&&a.getEndYear()>=now);if(i>=0)period=i}
+    resetTransit();
     $('error').hidden=true;$('meta').innerHTML=state.meta;render();
     if(scroll&&innerWidth<786)$('result').scrollIntoView({behavior:'smooth'});
   }catch(err){report(err)}
@@ -108,9 +109,12 @@ function elements(){
     return '<div class="bar '+cls(w)+'"><b>'+w+'</b><div><i style="width:'+n*12.5+'%"></i></div><b>'+n+'</b></div>'
   }).join('')+'</div><p class="note">仅统计四干四支的表面五行，每字计一次。数量无法直接衡量五行旺衰。</p><div class="explain box"><h3 style="margin:0">从'+ref('月令')+'和'+ref('通根')+'开始读</h3><p>月支为'+color(month)+'，本气'+color(hide(month)[0])+'，与日主对应的十神为'+god(hide(month)[0])+'。</p><p>按同五行查根，'+color(dm)+(r.length?'在'+r.join('、')+'的藏干中有根。':'在四个地支中未见同五行的根。')+'根气强弱还要结合月令与刑冲。</p><p>其余天干中，'+p.filter((_,i)=>i!==2).map(([g])=>color(g)+wu(g)+'为'+god(g)+'（'+effects[index(dm,g)]+'）').join('，')+'。</p></div>'
 }
+const stemPairs='甲己 乙庚 丙辛 丁壬 戊癸';
+const harmPairs='子未 丑午 寅巳 卯辰 申亥 酉戌', breakPairs='子酉 丑辰 寅亥 卯午 巳申 未戌';
+const branchPairs='子丑 寅亥 卯戌 辰酉 巳申 午未';
 function relations(){
   const {p}=state;
-  const groups=[['天干五合','甲己 乙庚 丙辛 丁壬 戊癸',0],['地支六合','子丑 寅亥 卯戌 辰酉 巳申 午未'],['六冲','子午 丑未 寅申 卯酉 辰戌 巳亥'],['六害','子未 丑午 寅巳 卯辰 申亥 酉戌'],['六破','子酉 丑辰 寅亥 卯午 巳申 未戌'],['三合','申子辰 亥卯未 寅午戌 巳酉丑'],['三会','寅卯辰 巳午未 申酉戌 亥子丑'],['三刑成组','寅巳申 丑未戌'],['子卯刑','子卯'],['自刑','辰辰 午午 酉酉 亥亥']];
+  const groups=[['天干五合',stemPairs,0],['地支六合',branchPairs],['六冲','子午 丑未 寅申 卯酉 辰戌 巳亥'],['六害',harmPairs],['六破',breakPairs],['三合','申子辰 亥卯未 寅午戌 巳酉丑'],['三会','寅卯辰 巳午未 申酉戌 亥子丑'],['三刑成组','寅巳申 丑未戌'],['子卯刑','子卯'],['自刑','辰辰 午午 酉酉 亥亥']];
   let out='';
   for(const [label,list,k=1] of groups){
     const found=[];
@@ -126,9 +130,9 @@ function relations(){
 }
 function fortune(){
   const {yun,periods}=state;
-  if(!yun)return '<p class="box">手填四柱没有唯一的出生日期。请选择公历或农历，输入出生时间和性别后重新排盘。</p>';
+  if(!yun)return '<p class="box">手填四柱无法确定起运时间。可在命局解析中选流年或手动指定大运。<button class="link" data-chapter="7">查看岁运分析 →</button></p>';
   const start=yun.getStartSolar(),dy=periods[period];
-  return '<h3>'+ref('大运')+(yun.isForward()?'顺排':'逆排')+'　<span class="badge">'+start.toYmd()+' 起运</span></h3><p class="note">出生后 '+yun.getStartYear()+' 年 '+yun.getStartMonth()+' 个月 '+yun.getStartDay()+' 天起运。选择一柱查看对应的十年流年。</p><div class="periods">'+periods.map((a,i)=>'<button data-period="'+i+'" aria-pressed="'+(i===period)+'"><small>'+a.getStartYear()+'</small><span>'+pair(a.getGanZhi())+'</span><small>'+god(a.getGanZhi()[0])+'</small></button>').join('')+'</div><h3>'+dy.getGanZhi()+'大运 · '+ref('流年')+'</h3><div class="periods years">'+dy.getLiuNian().map(a=>'<div><small>'+a.getYear()+'</small><span>'+pair(a.getGanZhi())+'</span><small>'+god(a.getGanZhi()[0])+'</small></div>').join('')+'</div><p class="note">按年干阴阳与性别定顺逆，按三天折一年推起运。以起运年份列示，交运当年以实际交运日为界。</p>'
+  return '<h3>'+ref('大运')+(yun.isForward()?'顺排':'逆排')+'　<span class="badge">'+start.toYmd()+' 起运</span></h3><p class="note">出生后 '+yun.getStartYear()+' 年 '+yun.getStartMonth()+' 个月 '+yun.getStartDay()+' 天起运。选择一柱查看对应的十年流年。</p><div class="periods">'+periods.map((a,i)=>'<button data-period="'+i+'" aria-pressed="'+(i===period)+'"><small>'+a.getStartYear()+'</small><span>'+pair(a.getGanZhi())+'</span><small>'+god(a.getGanZhi()[0])+'</small></button>').join('')+'</div><h3>'+dy.getGanZhi()+'大运 · '+ref('流年')+'</h3><div class="periods years">'+dy.getLiuNian().map(a=>'<button type="button" data-flow-year="'+a.getYear()+'" aria-pressed="'+(state.focusYear===a.getYear())+'"><small>'+a.getYear()+'</small><span>'+pair(a.getGanZhi())+'</span><small>'+god(a.getGanZhi()[0])+'</small></button>').join('')+'</div><button class="link" data-chapter="7">查看 '+state.focusYear+' 年的岁运分析 →</button><p class="note">按年干阴阳与性别定顺逆，按三天折一年推起运。以起运年份列示，交运当年以实际交运日为界。</p>'
 }
 function popup(title,html){
   $('dialogTitle').textContent=title;$('detail').innerHTML=html;
@@ -194,7 +198,14 @@ document.addEventListener('click',e=>{
     tab=+d.tab;render();
     if($('result').getBoundingClientRect().top<-40)$('result').scrollIntoView({block:'start'});
   }
-  if(d.period!==undefined){period=+d.period;render()}
+  if(d.period!==undefined){selectPeriod(+d.period);render()}
+  if(d.flowYear!==undefined){state.focusYear=+d.flowYear;render()}
+  if(d.chapter!==undefined){
+    if(tab!==4){tab=4;render()}
+    const section=$('chapter'+d.chapter);
+    section.focus({preventScroll:true});
+    section.scrollIntoView({block:'start'});
+  }
   if(d.guide!==undefined){if(!$("modal").open)guideDay=state.dm;guide(+d.guide)}
   if(d.char){
     explain(d.char,+d.col);
@@ -697,7 +708,7 @@ function strengthReading({dm,p,month,base,season,positions,sky,root,main,clashes
  if(uncertain)tendency='暂看'+(plus?'偏强':'偏弱')+'，'+(plus===good?'以月令为先':'以根气和透干为先');
  const stemMsg=solid.length?'以本气通根的有'+join(solid,pillar)+'。':'年、月、时三干都没有本气根。';
  const trace='先按月支本气看'+strongSide+'。月令外，'+(outRoots.length?join(outRoots,branch)+'提供本气根':'没有其他本气根')+'，'+(nourish.length?join(nourish,branch)+'的本气为印':'年、日、时三支本气未见印星')+'。'+stemMsg+(tail.length?join(tail,pillar)+'只通中余气根。':'')+(rooted.length===0?'三干在地支中都没有同类根。':'');
- return {tendency,why:seasonal+trigger,caveat,hinge,trace};
+ return {strong:plus,trigger,tendency,why:seasonal+trigger,caveat,hinge,trace};
 }
 
 // Interpret the last calculated chart. Keep visible stems, branch main qi and other hidden stems separate.
@@ -726,143 +737,544 @@ function readStructure(){
    clashes.push({i,j,a,b,root:root.some(x=>x.i===i||x.i===j)})
  }));
  const verdict=strengthReading({dm,p,month,base,season,positions,sky,root,main,clashes});
- const ordered=[...sky,...positions.filter(x=>x.depth===0),...positions.filter(x=>x.depth>0)];
- // Pick an example for each role and order by visibility, not by supposed luck.
- const patterns=patternRows.map(([name])=>{
-   const t=entries.get(name),found=t.roles.map(r=>ordered.find(x=>(patternFamilies[r]||[r]).includes(x.name)));
-   if(found.some(x=>!x))return null;
-   const shown=found.filter(x=>x.depth<0).length;
-   if(!shown||found.length<2)return null;
-   return {t,found,shown,all:shown===found.length}
- }).filter(Boolean).sort((a,b)=>Number(b.all)-Number(a.all)||b.shown-a.shown||Math.max(...a.found.map(x=>x.depth))-Math.max(...b.found.map(x=>x.depth)));
+ const patterns=matchPatterns(positions,verdict.strong);
  return {dm,p,month,base,season,axis,root,main,sky,support,other,resources,positions,clashes,patterns,...verdict}
 }
 const showPlace=x=>x.loc+color(x.g);
 const placesOf=a=>a.map(showPlace).join('、');
 function previewReading(){
  const r=readStructure();
- return '<button type="button" class="peek" data-tab="4"><span><strong>'+color(r.dm)+wu(r.dm)+'日主 · '+r.month+'月</strong><span>'+r.tendency+'</span></span><b>查看解析 →</b></button>'
+ return '<button type="button" class="peek" data-tab="4"><span><strong>'+color(r.dm)+wu(r.dm)+'日主 · '+r.month+'月</strong><span>'+r.tendency+'</span></span><b>查看命局解析 →</b></button>'
 }
-// Use the visible stems, the main qi of each branch and their actual positions.
-function dailyReading(r){
- const {dm,p,sky,positions,clashes}=r;
- const main=p.map((_,i)=>positions.find(x=>x.i===i&&x.depth===0));
- const [year,month,day,hour]=main;
- const pick=[...sky,...main,...positions.filter(x=>x.depth>0)];
- const label=x=>showPlace(x)+'（'+ref(x.name)+'）';
- const place=x=>titles[x.i][0]+'支'+color(x.z);
- const ranked=x=>x.depth<0?'透在'+titles[x.i][0]+'干':x.depth===0?'是'+place(x)+'的本气':'藏在'+place(x)+'中';
- const output=pick.find(x=>x.type===1);
- const prints=sky.filter(x=>x.type===4);
- const schools=pick.filter(x=>x.type===4);
- const wealth=pick.filter(x=>x.type===2);
- const repeated=sky.find(x=>sky.filter(t=>t.g===x.g).length>=2);
- const same=repeated?sky.filter(x=>x.g===repeated.g):[];
- const branchRoots=repeated?positions.filter(x=>x.depth>=0&&wu(x.g)===wu(repeated.g)):[];
- const flow=sky.find(x=>x.type===1&&main[x.i].type===2);
- const connects=(a,b)=>['子丑','寅亥','卯戌','辰酉','巳申','午未'].some(pair=>pair===a+b||pair===b+a);
- const dayJoin=main.filter(x=>connects(x.z,day.z));
- const dayClash=clashes.filter(x=>x.i===2||x.j===2).map(x=>main[x.i===2?x.j:x.i]);
- const season=['寅卯辰木','巳午未火','申酉戌金','亥子丑水'].find(x=>[...x.slice(0,3)].every(z=>main.some(t=>t.z===z)));
- const cues=[];
- if(same.length){
-   const rootsNote=branchRoots.length===1?'按同五行查根，它们共用'+place(branchRoots[0])+'这一处'+wu(repeated.g)+'根。天干出现了'+(same.length===2?'两':'三')+'次，地支里只有一个落点。':branchRoots.length?'同五行的根在'+branchRoots.map(place).join('、')+'。':'四支里都没有同五行的根。';
-   cues.push(placesOf(same)+'都是'+ref(repeated.name)+'。'+rootsNote)
- }
- if(flow){
-   const under=main[flow.i],src=prints[0]||schools[0];
-   const seq=[...(src?[color(src.g)+wu(src.g)+'（印）']:[]),color(dm)+wu(dm)+'（日主）',color(flow.g)+wu(flow.g)+'（'+flow.name+'）',color(under.g)+wu(under.g)+'（'+under.name+'）'];
-   cues.push(label(flow)+'与'+label(under)+'同柱。顺着五行相生看，'+seq.join(' → ')+'。可以借一次'+(src?'从学会方法到交付作品':'从动手制作到交付作品')+'的经历来理解。')
- }
- if(!flow){
-   const top=sky.find(x=>x.i===3);
-   const verbs=['同属'+wu(top.g),'生'+wu(hour.g),'克'+wu(hour.g),'受'+wu(hour.g)+'克','受'+wu(hour.g)+'所生'];
-   cues.push('时柱'+pair(p[3])+'，'+label(top)+'和'+label(hour)+'同柱。'+(wu(top.g)===wu(hour.g)?'两者':'天干'+top.g+wu(top.g))+verbs[index(top.g,hour.g)]+'。'+(top.name===hour.name?'同一个十神在时柱天干与地支本气里都能看到。':'下面把时干和时支本气分开对照。'))
- }
- if(season)cues.push('四支中有'+season.slice(0,3)+'，对应'+ref('三会')+season[3]+'。'+(wu(hour.g)===season[3]?'其中时支'+hour.z+'的本气'+hour.g+'是'+hour.name+'。':'')+'这里只记录三支齐全，仍按原来的藏干解读。');
- const parts=[];
- function part(title,heading,basis,scene,question){
-   parts.push('<section class="dayCase"><h4><span>'+title+'</span>'+heading+'</h4><p class="fromChart">'+basis+'</p><p>'+scene+'</p><p class="recall"><b>回想一下</b>　'+question+'</p></section>')
- }
- const methods={
- 正印:['从范例学起','拿到一篇论文，先把作者的问题、方法和结论写成三行，再合上原文复述。','哪一步离开范例就讲不下去了？'],
- 偏印:['从例外追到原理','例题都做对了，换个条件却出错。把两道题并排，只改一个条件，找出结论失效的位置。','最近一次钻研旁支问题，最后解释了原题的哪一步？'],
- 食神:['把方法讲给新手','把做过的一道题录成三分钟讲解，让第一次接触它的人照做一遍。','对方第一次停下来问你的是哪一步？'],
- 伤官:['给结论找反例','读到“总是成立”时试一组极端条件，再把结论改写得更严谨。','你能写出原结论仍然成立的范围吗？'],
- 比肩:['先独立做，再对答案','和同伴各写一份解法，只对照第一次出现分歧的步骤。','是前提选得不同，还是中间算错了？'],
- 劫财:['互换任务查漏','两人分读两章，再交换讲义，各自独立完成对方那章的练习。','哪部分靠队友补充之后你才说得清？'],
- 正财:['用完成量核对计划','把本周要复习的章节换成能独立做完的题目，周末重做错题。','哪些内容花了最多时间，隔天却仍然不会？'],
- 偏财:['围绕一个项目找材料','为一次课堂展示找数据、访谈和案例，先把它们放进同一张草图。','哪项材料真正改变了报告的结论？'],
- 正官:['对着评分要求练习','挑一条评分要求，分别找出合格和不合格的作业片段，解释差别。','拿到新题时，你能独立指出验收标准吗？'],
- 七杀:['限时练习找难点','模拟一次限时答辩，记录第一个答不上来的问题，结束后只重练那一段。','当时缺的是知识、时间，还是组织语言的顺序？']
- };
- const formal=schools.find(x=>x.name==='正印'),indie=schools.find(x=>x.name==='偏印');
- if(formal&&indie){
-   const double=sky.filter(x=>x.name==='正印');
-   part('学习与研究','照着范例做完，换个条件再试一次',(double.length>1?placesOf(double)+'都为'+ref('正印'):label(formal))+'，另见'+label(indie)+'。用正印记系统学习，用偏印记自己追问的细节。',
-   '例如复现一篇论文，先照着原文跑出结果。发现差异后，保留原版，另开一份只改一个参数。这样能分清哪一步来自作者，哪一步是自己的发现。容易卡住的地方，是查了很多解释，却一直没留下第一份可比较的结果。',
-   '上一次遇到结果对不上，你手边有没有一份原始记录，能指出从哪一步开始出现差异？')
- }else{
-   const focus=schools[0]||output||month, [h,s,q]=methods[focus.name];
-   part('学习与研究',h,label(focus)+ranked(focus)+'。'+(schools.length?'这里先从印星看吸收知识的方式。':output?'盘中未见印星，换个角度看怎样通过表达检验理解。':'盘中未见印星和食伤，这里借月支本气举例。')+'单凭这一点推不出成绩。',s,q)
- }
- const task=sky.find(x=>x.type===1)||sky.find(x=>x.type===3)||sky[1];
- const work=[
- ['分工时，谁来合并最后一版','两个人各做半份报告，合起来才发现统计口径不同。开始前先交换一页样稿，约好谁负责最后核对。','上次返工是各自没做完，还是两份成果合不到一起？'],
- ['用一份样品讲清楚方案','讨论流程要不要改时，挑一个大家都熟悉的任务，分别用旧办法和新办法做一遍，记录耗时和遗漏。','如果只能保留一项改动，你能给出哪条实际结果？'],
- ['接任务时，先讲清交付范围','对方说“帮我整理一下”，可能只要一张表，也可能要一套能重复使用的模板。先交一页给对方确认。','过去最费时间的部分，在最初的约定里吗？'],
- ['要求同时变动，先确认谁能拍板','截止日提前，审核人又追加了内容。把必须保留的部分写出来，找能决定范围的人确认删减顺序。','上一次赶工时，哪些要求其实可以协商？'],
- ['把学到的标准写成别人能用的步骤','同事问同一个问题三次，可以把散落在文档里的规定整理成一页操作说明，附上一个容易出错的例子。','别人拿到说明后，在哪一步还需要你亲自示范？']
- ];
- if(month.name==='伤官'&&sky.some(x=>x.name==='食神')){
-   const food=sky.find(x=>x.name==='食神');
-   part('工作与协作','指出问题以后，能拿出什么改法',label(month)+'是月支本气，'+label(food)+'透在天干。伤官可以借来讲挑出漏洞，食神可以借来讲把改法做成可重复的步骤。',
-   '例如组会上发现两份数据的统计口径不同。只说“这个结论有问题”，讨论容易停在谁对谁错。拿同一批数据按两种口径各算一遍，再附一张可复用的表，大家就能看见差异有多大、下次怎么避免。','你最近提过的一个问题，后来有没有变成别人也能照做的办法？')
- }else{
-   const [h,s,q]=work[task.type];
-   part('工作与协作',h,'月支本气为'+label(month)+'，再看'+label(task)+'。'+(month.type===task.type?'两处都可从同一类十神入手。':'把月令当作任务背景，用'+task.name+'举一个应对的例子。'),s,q)
- }
- const money=flow?main[flow.i]:wealth[0];
- if(flow){
-   part('钱财与资源','做好一件东西，谁愿意接手使用',label(flow)+'生同柱的'+label(money)+'。'+(wealth.some(x=>x.name!==money.name)?'盘中还见'+label(wealth.find(x=>x.name!==money.name))+'。':'')+'这里借食伤讲制作，借财星讲成果如何被采用。',
-   '比如你写了个自动整理表格的小工具。同学拿到后能直接用，和每个人都要你帮忙改格式、教操作、修问题，背后的时间投入差很多。即使有人愿意付费，也要把制作和后续维护分开看。','上一次帮别人做东西，最花时间的是做第一版，还是交付后的修改和答疑？')
- }else if(money){
-   const variable=money.name==='偏财';
-   part('钱财与资源',variable?'临时机会会占用哪些已有资源':'一次投入之后，还有哪些固定开销',label(money)+ranked(money)+'。'+(wealth.some(x=>x.depth<0)?'财星在天干可见。':'财星只在地支中出现。')+'借此讨论资源安排，无法据此判断收入高低。',
-   variable?'朋友邀你临时做一场活动，场地可以借，设备需要归还，宣传还要占用周末。把能调动的资源和自己要承担的工作分开列。':'做一个长期更新的网站，第一版只是开始。续费、备份、更新和答疑都要有人承担，时间也算投入。',variable?'上一次临时帮忙，哪项投入超出了原来的预计？':'哪一项维护工作在最初计划里被遗漏了？')
- }else{
-   part('钱财与资源','先记录一次真实投入','四柱天干与藏干中都未见财星。这个信息推不出有没有钱或能否赚钱。','可以回看最近一次合作，把自己投入的时间、材料和最后得到的成果写在一起。','你最初答应承担的工作，和最后实际做的差多少？')
- }
- const focus='日支'+color(day.z)+'的本气为'+color(day.g)+ref(day.name)+'。';
- const needs=['一起做决定','把感受说出来','兑现具体约定','明确彼此的责任','先听明白对方的想法'];
- const need=needs[day.type];
- if(dayClash.length||dayJoin.length){
-   const lines=[...dayJoin.map(x=>'与'+place(x)+ref('地支六合','相合')),...dayClash.map(x=>'与'+place(x)+ref('六冲','相冲'))];
-   const opposite=dayClash[0];
-   const dilemma=day.type===4&&opposite?.type===2;
-   part('人际与亲密关系',dilemma?'计划临时有变，先解释还是先改约':dayClash.length?'两个人的安排撞在一起时':'答应对方之前，先核对各自的理解',focus+'同一个'+day.z+lines.join('，也')+'。'+(dilemma?place(opposite)+'的本气'+opposite.g+'为'+opposite.name+'，可以把印和财分别类比为需要理解和需要落实的事情。':'可以从“'+need+'”这个角度观察相处过程。'),
-   dilemma?'原本约好周末见面，临时接到一个项目。一个人马上给出新的时间，另一个人还在等一句“我知道你特意空出了这一天”。改约解决了日程，失落感可能还在。可以先回应对方为此做的准备，再一起定时间。':dayClash.length?'一方想周末一起出门，另一方临时要赶工。先说出各自最在意的是见面、守约还是把事情做完，再找两人都能接受的安排。':'两个人都说“我来安排”，一个以为自己负责选地点，另一个以为连订位也包括在内。约定后各自复述一遍，就能发现理解上的差别。',
-   dilemma?'上次有人对你说“你没听懂我”，当时对方更想听到一句理解，还是一个解决办法？':'最近一次改计划时，双方有没有说清楚各自最在意的那一点？')
- }else{
-   part('人际与亲密关系','相处时，怎样才算得到支持',focus+'日支与其他三支未见六合或六冲。借'+day.name+'观察“'+need+'”的场景。','比如朋友说今天很累，可以问一句“你希望我陪你聊一会儿，还是一起把剩下的事做完？”同样是关心，对方期待的回应可能很具体。','最近一次你觉得被照顾到，对方具体做了什么？')
- }
- return '<div class="dayIntro">'+cues.map(t=>'<p>'+t+'</p>').join('')+'</div><p class="subtle">以下是按本盘选取的生活例子。可用真实经历对照，不能据此断定性格、职业、收入或感情结果。</p>'+parts.join('')
+// Group observations by visibility. A hidden stem never counts as a second exposed one.
+function topicEvidence(chart) {
+  const {positions, sky, clashes} = chart;
+  const branches = positions.filter(x => x.depth === 0);
+  const ordered = [...sky, ...branches, ...positions.filter(x => x.depth > 0)];
+  function family(type) {
+    const all = ordered.filter(x => x.type === type);
+    const visible = all.filter(x => x.depth < 0);
+    const main = all.filter(x => x.depth === 0);
+    return {all, visible, main, first: all[0], prominent: Boolean(visible.length || main.length)};
+  }
+  const study = family(4), output = family(1), money = family(2), duty = family(3);
+  const rootedStudy = study.visible.length > 0 && study.all.some(x => x.depth >= 0);
+  const directTrade = output.visible.find(x => branches[x.i].type === 2);
+  const trade = Boolean(directTrade || (output.prominent && money.prominent &&
+    (output.visible.length || money.visible.length)));
+  const official = duty.prominent && study.prominent && (duty.visible.length || study.visible.length);
+  const day = branches[2];
+  const opposed = clashes.filter(x => x.i === 2 || x.j === 2)
+    .map(x => branches[x.i === 2 ? x.j : x.i]);
+  const joined = branches.filter(x => x.i !== 2 && branchPairs.split(' ').some(pair =>
+    pair === day.z + x.z || pair === x.z + day.z));
+  return {chart, branches, day, study, output, money, duty, rootedStudy, directTrade,
+    trade, official, opposed, joined};
 }
-function patternLine(match,r){
- const {t,found,all}=match;
- const left=found[0].g,right=found[1].g,flow=index(left,right);
- const verb=['同属','生','克','受克于','受生于'][flow];
- let path=color(left)+wu(left)+(flow===0?'、':verb)+color(right)+wu(right);
- if(flow===0)path+='都克'+color(r.dm)+wu(r.dm);
- if(found.length===3)path+='，'+color(right)+wu(right)+'生'+color(found[2].g)+wu(found[2].g);
- const last=found[found.length-1].g;
- if(index(r.dm,last)===4)path+='，'+color(last)+wu(last)+'生'+color(r.dm)+wu(r.dm);
- if(t.name==='伤官佩印')path=color(right)+wu(right)+'克'+color(left)+wu(left)+'，也能生'+color(r.dm)+wu(r.dm);
- if(t.name==='比劫夺财')path='日主'+color(r.dm)+'与'+showPlace(found[0])+'同属'+wu(r.dm)+'，都能克'+color(right)+wu(right);
- return '<div class="combo"><div class="row"><strong>'+ref(t.name)+'</strong><small>'+(all?'相关天干均透出':'包含藏干')+'</small></div><p>'+found.map(x=>showPlace(x)+'为'+x.name).join('，')+'。'+path+'。</p><p>'+detailNotes[t.name][0][1]+'</p><p class="tryIt">生活取象　'+detailNotes[t.name][1][1]+'</p></div>'
+
+const topicStar = x => showPlace(x) + '（' + ref(x.name) + '）';
+const topicStars = xs => xs.map(topicStar).join('、');
+const branchName = x => titles[x.i][0] + '支' + color(x.z);
+
+function pathSummary(e) {
+  const {chart, study, rootedStudy, trade, official, duty, output, money} = e;
+  if (rootedStudy && trade) {
+    if (!chart.strong) return ['先看深造和专业岗位，从商偏向技术服务',
+      '透出的印星有根，食伤又能生财。日主暂看偏弱，因此更偏向先通过系统学习掌握一门技术，再到专业岗位积累经验。从商的线索集中在用这门技术为客户解决问题。'];
+    return ['专业深造与自主经营可以衔接',
+      '印星有根，食伤与财星也能接上。读书看专业积累，就业看成果能否独立交付，从商则看能否把这项本领发展成长期业务。'];
+  }
+  if (official) return ['偏向有资格门槛和晋升制度的工作',
+    '官杀与印星都有明处可查。读书、考证与进入有明确职责的机构，在这张盘里可以沿着同一条路来理解。'];
+  if (trade) return chart.strong
+    ? ['从商倾向较突出，重产品与客户','食伤和财星都落在天干或地支本气，日主也偏强。传统取象里，独立负责业务、把作品或服务卖给客户，是这张盘较突出的方向。']
+    : ['偏向业务型就业，也可看专业接单','食伤生财的线索比较清楚，日主偏弱。把专业交付与客户需求接起来，比同时承担经营各个环节更符合这套读法。'];
+  if (rootedStudy || study.main.length >= 2) return ['深造和专业积累更突出',
+    '印星有地支支持，先看需要持续学习的方向。'+(output.prominent?'盘中也见食伤，可以继续看研究成果怎样应用。':'独立经营的依据较少，读书与就业之间可重点比较专业训练的价值。')];
+  if (duty.prominent) return ['就业先看职责明确的岗位','官杀在天干或地支本气可见，工作中的职责、标准和组织分工更值得关注。'];
+  if (output.prominent) return ['偏向以技能或作品立足','食伤的线索清楚，可以从实践型专业、技术岗位和独立创作三个方向比较。'];
+  if (money.prominent) return ['偏向经营管理或业务岗位','财星落在天干或地支本气，资源调配和经营事务值得关注。独立创业还要结合食伤与日主的承受力来看。'];
+  return ['学业、就业和从商暂难分出先后','这几类十神在天干和地支本气里的线索有限，先分项看各自的依据。'];
 }
+
+function educationTopic(e) {
+  const {study, output, official, rootedStudy} = e;
+  const formal = study.all.find(x => x.name === '正印');
+  const independent = study.all.find(x => x.name === '偏印');
+  const anchors = study.all.filter(x => x.depth >= 0);
+  let title, text;
+  if (rootedStudy && formal && independent && output.prominent) {
+    title = '适合继续深造，尤其是应用研究';
+    text = '正印对应课程与师承，偏印对应独立钻研，食伤又能把所学表达出来。如果在读研和直接工作之间犹豫，可以重点比较有实验条件、能参与真实项目的研究生方向。';
+  } else if (official) {
+    title = '学历与资格考试可以放在一起看';
+    text = '印星取学习与资历，官杀取选拔与规范。更贴近有明确培养方案、执业门槛或考核标准的专业。';
+  } else if (rootedStudy || study.main.length >= 2) {
+    title = formal ? '偏向系统深造，重视专业基础' : '偏向专题研究，适合深挖一个方向';
+    text = formal ? '有连续课程、导师指导和长期训练的学科，更能体现印星的取象。' : '偏印在印星中较突出，可对照需要独立查证、专门技巧和长期钻研的课题。';
+    if (!output.prominent) text += '食伤在明处较少，选研究方向时还要把论文、答辩或作品要求单独考虑进去。';
+  } else if (output.prominent) {
+    title = '实践型专业比纯理论训练更突出';
+    text = '这里主要看食伤，偏向实验、设计、制作和表达。继续读书时，有实习或作品要求的培养方式更贴合这项取象。';
+  } else {
+    title = '单凭原局难分学历深造和职业训练';
+    text = '盘里支持连续深造的线索有限。能否读研或通过考试，仍要看成绩、研究兴趣和实际准备。';
+  }
+  const evidence = [];
+  if (study.visible.length) evidence.push(topicStars(study.visible)+'透出。');
+  if (anchors.length) {
+    const anchor = anchors[0];
+    evidence.push((study.visible.length > 1 && anchors.length === 1
+      ? '按同五行查根，透出的印星共用'+branchName(anchor)+'这一处'+wu(anchor.g)+'根，'
+      : '') + topicStar(anchor)+'为'+['本气','中气','余气'][anchor.depth]+'。');
+  } else if (study.visible.length) evidence.push('地支没有同五行的印根。');
+  else evidence.push('天干和藏干均未见印星。');
+  if (official) evidence.push('官杀见'+topicStar(e.duty.first)+'。');
+  if (output.prominent) evidence.push('食伤见'+topicStar(output.first)+'。');
+  return [title,text,evidence.join('')];
+}
+
+function careerTopic(e) {
+  const {branches, study, output, duty, money, rootedStudy, official} = e;
+  const visibleSkill = output.visible[0];
+  if (rootedStudy && visibleSkill) {
+    const quality = branches[1].name === '伤官' && visibleSkill.name === '食神';
+    return ['偏向专业技术岗，兼有研究和表达空间',
+      '印星取学习，食伤取成果。研发工程、技术咨询、教学培训这类工作，既要钻研专业问题，又要交付方案、产品或课程。' +
+      (quality?'月令的伤官可取发现问题之意，时干的食神可取做出成果之意。两者放在一起，尤其贴近工艺改进、测试验证和方案设计。':'能保留独立判断和完整作品的岗位更贴近这种组合。'),
+      topicStar(study.first)+'生助日主，日主又生'+topicStar(visibleSkill)+'。'+
+      (quality?'月令本气是'+topicStar(branches[1])+'。':'')+
+      (duty.visible.length?'另有'+topicStars(duty.visible)+'，也可看带项目责任的专业岗。':'官杀未透，单论行政管理的依据较少。')];
+  }
+  if (official) return ['偏向专业机构或制度明确的单位',
+    '官杀代表岗位责任，印星代表专业训练。可对照教育、质量管理、审查或公共服务中需要资质和规范的岗位。',
+    topicStar(duty.first)+'与'+topicStar(study.first)+'相见，可从官杀生印理解。'];
+  if (output.prominent && money.prominent) return ['偏向能接触客户的专业岗',
+    '技术服务、产品设计、售前方案和业务拓展，都把实际成果与市场需求放在同一个岗位上。',
+    topicStar(output.first)+'所代表的五行生'+topicStar(money.first)+'所代表的五行。'];
+  if (duty.prominent) return [duty.first.name==='七杀'?'偏向解决难题、承担项目责任':'偏向职责清晰、标准稳定的岗位',
+    duty.first.name==='七杀'?'可对照项目推进、现场管理或需要快速判断的技术支持工作。':'可对照流程管理、质量审核或组织协调等工作。',
+    '官杀以'+topicStar(duty.first)+'为例，取职责与约束。'];
+  if (study.prominent) return ['偏向专业积累型岗位','教学、研究支持、资料整理或专业分析，都需要沿一个方向积累知识。','印星见'+topicStar(study.first)+'。'];
+  if (money.prominent) return ['偏向资源协调和日常经营','可对照采购、项目运营、预算管理和客户维护等工作。','财星见'+topicStar(money.first)+'。'];
+  if (output.prominent) return ['偏向专业创作和技能岗位','设计、写作、制作或讲授，主要凭作品和交付成果评价工作。','食伤见'+topicStar(output.first)+'。'];
+  return ['岗位方向还需结合实际专长','可再对照自己独立完成任务和参与团队分工时的表现。','月支本气为'+topicStar(branches[1])+'，单凭这一处难以细分行业。'];
+}
+
+function businessTopic(e) {
+  const {chart, branches, output, money, trade, directTrade} = e;
+  const source = directTrade || output.first;
+  const target = directTrade ? branches[directTrade.i] : money.first;
+  const notes = [];
+  if (directTrade) notes.push(titles[directTrade.i]+pair(chart.p[directTrade.i])+'，'+topicStar(source)+'生'+topicStar(target)+'。');
+  else {
+    if (source) notes.push('食伤见'+topicStar(source)+'。');
+    if (target) notes.push('财星见'+topicStar(target)+'。');
+  }
+  const formation = ['寅卯辰木','巳午未火','申酉戌金','亥子丑水'].find(group =>
+    [...group.slice(0,3)].every(z => branches.some(x => x.z === z)));
+  if (formation && target && wu(target.g) === formation[3])
+    notes.push(formation.slice(0,3)+'三支齐，按'+ref('三会')+formation[3]+'看财星线索，仍保留各支原来的藏干。');
+  if (trade) {
+    const service = source.name === '食神' ? '技术服务、课程、设计或长期顾问业务' : '产品改进、创意服务或定制方案';
+    const peer = chart.sky.find(x=>x.type===0);
+    const limits = chart.strong ? '按偏强读法，可兼看自己主导产品和经营。' :
+      '日主暂看偏弱，盘中支持独自承担垫资、库存和团队管理的依据较少。';
+    if (peer) notes.push('另见'+topicStar(peer)+'，合伙可兼看分工与分配。');
+    if (!chart.strong && !chart.main.length) notes.push('日主在四支没有本气根。');
+    return [chart.strong?'有自主经营倾向，重产品和服务':'有从商倾向，偏向以专业服务接单',
+      '食伤生财，可以理解为客户愿意为一项具体成果付费。对应的经营方式包括'+service+'。'+limits, notes.join('')];
+  }
+  if (money.prominent) return ['经营事务有依据，独立创业还需另看',
+    '财星能说明盘中有经营、交易和资源配置的取象。食伤与财星的衔接较弱，可先比较企业内的运营、采购与客户管理。',notes.join('')];
+  if (!target) notes.push('天干和藏干均未见财星。');
+  return ['单独从商的倾向较难判断',
+    '这里还找不到清楚的食伤生财路径。'+(output.prominent?'能看到技能和作品的线索，能否形成稳定客源还要看实际需求。':'独立经营与受雇工作的取舍，还需看行业经验和已有客户。'),notes.join('')];
+}
+
+function relationshipTopic(e, gender) {
+  const {day, joined, opposed, money, duty} = e;
+  const male = gender === 1;
+  const partners = male ? money : duty;
+  const primary = male ? '正财' : '正官';
+  const secondary = male ? '偏财' : '七杀';
+  const spouse = partners.all.find(x=>x.name===primary);
+  const extra = partners.all.find(x=>x.name===secondary);
+  const notes = [(male?'男命':'女命')+'按传统六亲取法先看'+primary+'，兼看'+secondary+'。'];
+  if (spouse) notes.push(primary+'见于'+showPlace(spouse)+'。');
+  else notes.push('原局未见'+primary+'。');
+  if (extra) notes.push(secondary+'见于'+showPlace(extra)+'。');
+  notes.push('日支'+color(day.z)+'为'+ref('宫位','夫妻宫')+'，本气是'+color(day.g)+'（'+ref(day.name)+'）。');
+  const ties = [];
+  if (joined.length) ties.push('与'+joined.map(branchName).join('、')+ref('地支六合','相合'));
+  if (opposed.length) ties.push('与'+opposed.map(branchName).join('、')+ref('六冲','相冲'));
+  if (ties.length) notes.push('日支'+color(day.z)+ties.join('，又')+'。');
+  const needs = ['尊重彼此的独立空间，能共同做决定','愿意表达感受，能分享日常兴趣','一起安排收支、居住和家庭生活','对承诺认真，能分担家庭责任','理解对方的学习和事业追求，愿意在精神上相互支持'][day.type];
+  const opposing = opposed[0];
+  let title = ['重平等与独立','重交流和共同兴趣','重生活规划','重承诺与分工','重精神支持'][day.type];
+  let text = '从夫妻宫取象，适合的相处方式是'+needs+'。';
+  const starInConflict = opposed.find(x => partners.all.some(star => star.i === x.i && star.depth === 0));
+  if (starInConflict) {
+    text += branchName(starInConflict)+'本气为'+starInConflict.name+'，正好冲到夫妻宫。'+
+      (male?'财星同时对应配偶与经济事务，择偶时可多看彼此的消费观和家庭分工。':'官杀同时关联伴侣与责任，择偶时可多看彼此对承诺和个人空间的理解。');
+  } else if (spouse) {
+    text += male ? '结合正财，择偶时更看重生活有规划、愿意共同经营家庭的伴侣。' :
+      '结合正官，择偶时更看重守约、能共同承担家庭责任的伴侣。';
+  }
+  if (opposing) {
+    const other = ['各自的独立空间','表达方式和个人兴趣','收入安排与家庭开支','职责和承诺','进修与家庭支持'][opposing.type];
+    title += day.type === 4 && opposing.type === 2 ? '，也看重现实生活的安排' : '，也要协调彼此的生活节奏';
+    text += (joined.length?'日支同时逢合、逢冲，亲近和独立两种需求都值得留意。':'日支逢冲，传统上会多看双方生活节奏的差异。');
+    text += day.type===4 && opposing.type===2 ?
+      '放到婚姻里，最值得提前谈的是一方想进修或换城市时，双方如何平衡陪伴、收入与共同居住。' :
+      '谈长期关系时，尤其要看双方对'+other+'的预期是否接近。';
+  } else if (joined.length) {
+    title += '，也看共同生活的边界';
+    text += '夫妻宫逢合，可多看伴侣和双方家庭、工作安排之间如何协调，尤其是哪些决定由两人共同作出。';
+  } else {
+    text += '夫妻宫与其余三支未见六合、六冲，主要从日支本气和配偶星的位置来看。';
+  }
+  if (!partners.all.length) text += '盘里缺少配偶星的直接线索，婚恋仍可从夫妻宫讨论。';
+  return [title,text,notes.join('')];
+}
+
+function directionReading(chart) {
+  const e = topicEvidence(chart);
+  const [title, lead] = pathSummary(e);
+  const topics = [
+    ['学业与深造',educationTopic(e)],
+    ['就业与事业',careerTopic(e)],
+    ['从商与创业',businessTopic(e)],
+    ['婚恋与家庭',relationshipTopic(e, state.gender)]
+  ];
+  const sections = topics.map(([name,[heading,text,evidence]]) =>
+    '<section class="lifeTopic"><h3><span>'+name+'</span>'+heading+'</h3><p>'+text+
+    '</p><p class="basis"><b>盘面依据</b>　'+evidence+'</p></section>'
+  ).join('');
+  return '<section class="directions"><div class="directionLead"><h3>'+title+'</h3><p>'+lead+'</p></div>'+
+    '<p class="topicNote">按传统十神与宫位取象，供文化学习。升学、就业、经营与婚姻选择还需结合现实条件。</p>'+
+    sections+'</section>';
+}
+// Prefer exposed stems and main qi. Among equally visible matches, prefer
+// the pair occupying one pillar, then the shorter distance between pillars.
+function matchPatterns(positions, strong) {
+  const results = [];
+  for (const [name] of patternRows) {
+    if (name === '食伤泄秀' && !strong) continue;
+    const t = entries.get(name);
+    const choices = t.roles.map(role =>
+      positions.filter(x => (patternFamilies[role] || [role]).includes(x.name)));
+    if (choices.some(list => !list.length)) continue;
+    const sets = choices.reduce((sets, list) =>
+      sets.flatMap(set => list.map(x => [...set, x])), [[]]);
+    const candidates = sets.map(found => {
+      const shown = found.filter(x => x.depth < 0).length;
+      const depth = Math.max(...found.map(x => x.depth));
+      const spread = Math.max(...found.map(x => x.i)) - Math.min(...found.map(x => x.i));
+      return {t, found, shown, all: shown === found.length, depth, spread};
+    });
+    candidates.sort((a,b) => b.shown-a.shown || a.depth-b.depth || a.spread-b.spread);
+    results.push(candidates[0]);
+  }
+  return results.sort((a,b) => Number(b.all)-Number(a.all) || b.shown-a.shown ||
+    a.depth-b.depth || a.spread-b.spread);
+}
+
+const patternImpact = {
+  杀印相生:'面对竞争或严格考核，系统训练和师长指导可能帮你接下更难的任务。印星若难以承接，先感受到的往往是要求高、准备时间短。',
+  官印相生:'专业资历容易与岗位责任联系起来。学习有明确目标，也可能过于依赖证书和既定标准来评价自己的能力。',
+  食神制杀:'遇到紧迫任务时，倾向凭熟练技术和稳定节奏解决难题。精力有限时，独自承担所有难题也容易分散注意力。',
+  伤官佩印:'能看出旧方法的漏洞，也愿意找理论和证据来说明。适合把质疑变成研究问题，难处在于既想独立判断，又很在意权威认可。',
+  食神生财:'擅长的技能有机会发展成别人愿意付费的产品或服务。做得细致是长处，反复追加工作却可能挤占学习和休息时间。',
+  伤官生财:'容易从市场需求里发现改进机会，适合做产品和方案设计。要留意频繁改方向带来的时间成本。',
+  财生官:'经营成果与岗位责任容易连在一起。能调配资源，也可能因接下更多任务而压缩个人安排。',
+  财滋杀:'争取业务时也会带来期限、竞争或问责。值得留意的是机会增加时，自己能否同步获得人手和时间。',
+  财官印相生:'项目经验、岗位职责和专业进修可以互相支持。若工作占满时间，最容易被挤掉的恰是后续学习。',
+  伤官见官:'对规则的质疑可能成为改进流程的动力。涉及评审、上级或合作约定时，表达方式会影响意见能否被采纳。',
+  枭神夺食:'可以观察独立钻研和按时完成作品之间的冲突。只有偏印确实压制了食神，才进一步讨论“夺食”。',
+  财破印:'现实收入、家庭开支与长期进修可能争用同一份时间和资源。印仍有根或有官杀通关时，这种牵制要看轻一些。',
+  比劫夺财:'和同伴合作能扩大分工，利益分配也更值得讲清楚。这组字本身推不出破财。',
+  官杀混杂:'不同的考核标准、责任和竞争要求可能同时出现。职责界限越清晰，越容易在多种要求中做选择。',
+  食伤泄秀:'精力有机会用在研究、创作、表达和技术实践上。若任务铺得太多，长处也可能变成同时开工、很少收尾。'
+};
+
+function patternLine(match,r) {
+  const {t, found, all, shown} = match;
+  const [first,second] = found;
+  const element = x => color(x.g)+wu(x.g);
+  let flow;
+  if (t.name === '食伤泄秀') flow = color(r.dm)+wu(r.dm)+'生'+element(first);
+  else if (t.name === '伤官佩印') flow = element(second)+'克'+element(first)+'，也生'+color(r.dm)+wu(r.dm);
+  else if (t.name === '官杀混杂') flow = element(first)+'和'+element(second)+'都克'+color(r.dm)+wu(r.dm);
+  else flow = found.map((x,i) => (i ? (index(found[i-1].g,x.g)===1?'生':'克') : '')+element(x)).join('');
+  if (['官印相生','杀印相生','财官印相生'].includes(t.name))
+    flow += '，再生'+color(r.dm)+wu(r.dm);
+  const level = all?'明透':shown?'透干与藏干':'仅见于藏干';
+  return '<div class="combo"><div class="row"><strong>'+ref(t.name)+'</strong><small>'+level+
+    '</small></div><p>'+topicStars(found)+'。'+flow+'。</p><p class="tryIt"><b>对个人的影响</b>　'+
+    patternImpact[t.name]+'</p><p class="subtle">'+detailNotes[t.name][0][1]+'</p></div>';
+}
+
+function patternReport(r) {
+  const visible = r.patterns.filter(x=>x.shown);
+  const hidden = r.patterns.filter(x=>!x.shown);
+  const group = (list, title) => list.length ?
+    '<details class="patternGroup"><summary>'+title+'（'+list.length+'）</summary>'+
+    list.map(x=>patternLine(x,r)).join('')+'</details>' : '';
+  return '<p class="subtle">先看明透和本气，再查中余气。下列名称表示可以对照的组合，影响要在相应条件成立时才讨论。</p>'+
+    (visible.length ? visible.slice(0,2).map(x=>patternLine(x,r)).join('') :
+      '<p>按资料库的组合条件，未见有相关十神透干的搭配。</p>')+
+    group(visible.slice(2),'其他有透干的组合与影响')+
+    group(hidden,'仅藏于地支的关系，作为补充线索');
+}
+
+function shapeOfChart(r,e) {
+  const {month,base,dm,sky,p,season} = r;
+  const exposed = sky.filter(x=>x.g===base);
+  const main = god(base);
+  const others = sky.filter(x=>x.g!==base && hide(month).includes(x.g));
+  const same = sky.find(x=>sky.filter(y=>x.g===y.g).length>1);
+  const pure = sky.every(x=>x.help) && e.branches.every(x=>x.help);
+  const bare = sky.every(x=>!x.help) && e.branches.every(x=>!x.help);
+  const headline = pure?'印比成势':bare?'克泄耗集中':month+'月'+main+'当令';
+  let line = '月支'+color(month)+'以'+color(base)+wu(base)+'为本气，对'+color(dm)+wu(dm)+'日主是'+ref(main)+'。';
+  if (pure) {
+    line += '除日干外，三干和四支本气全为印比，先按印比成势看，再对照'+ref('从旺')+'与'+ref('从强')+'的条件。';
+  } else if (bare) {
+    line += '三干和四支本气都未见印比，需再查藏干中能否找到有效的根和印，再讨论'+ref('从弱')+'。';
+  } else if (exposed.length) {
+    line += '同一个'+base+'又见于'+exposed.map(x=>x.loc).join('、')+'，'+(season===0?'月令与同类天干相呼应。':'可先按'+main+'格的条件核对。');
+  } else {
+    line += (base===dm?'月支本气与日干相同。':'月支本气没有透出。')+
+      (others.length?'月支另有'+topicStars(others)+'透出，也要看它们在局中的作用。':'');
+  }
+  let link = '';
+  if (same) link += placesOf(sky.filter(x=>x.g===same.g))+'同为'+same.name+'，'+
+    (r.positions.some(x=>x.depth>=0 && x.type===same.type)?'在地支有同五行的根。':'在地支未见同五行的根。');
+  if (e.directTrade) link += titles[e.directTrade.i]+pair(p[e.directTrade.i])+'中'+e.directTrade.name+'生'+e.branches[e.directTrade.i].name+'，能看出食伤生财的关系。';
+  if (main==='伤官' && e.rootedStudy && !pure)
+    link += '月令伤官、印星有根，可按伤官佩印的条件细查，关键在财星是否牵制印。';
+  if (!link && r.patterns[0]?.shown) link = '结合'+topicStars(r.patterns[0].found)+'，可再对照'+ref(r.patterns[0].t.name)+'。';
+  const strength = pure && r.main.length ? '身偏旺' : r.strong ? '身偏强' : '身偏弱';
+  return '<h2>'+color(dm)+wu(dm)+'日主 · '+headline+
+    ' <span style="display:inline-block;color:var(--accent)">初判'+strength+'</span></h2><p>'+line+link+'</p>';
+}
+
+function branchForces(r) {
+  return '<p class="subtle">再按生、扶、克、泄、耗查四支藏干。</p>'+
+    '<div class="forceRows">'+[4,0,3,1,2].map(type=>{
+      const xs=r.positions.filter(x=>x.depth>=0 && x.type===type);
+      return '<div><b>'+['比劫帮身','食伤泄身','财星耗身','官杀克身','印星生身'][type]+'</b><span>'+
+        (xs.length?xs.map(x=>showPlace(x)+'（'+x.name+'·'+['本气','中气','余气'][x.depth]+'）').join('、'):'四支未见')+'</span></div>';
+    }).join('')+'</div>';
+}
+
+function balanceReport(r,e) {
+  const families=['比劫','食伤','财星','官杀','印星'];
+  const labels=['同类帮身','食伤泄身','财星耗身','官杀克身','印星生身'];
+  const element = type => W[(W.indexOf(wu(r.dm))+type)%5];
+  const pool = [...r.sky,...e.branches];
+  const pure = pool.every(x=>x.help), bare = pool.every(x=>!x.help);
+  const find = type => [...pool,...r.positions.filter(x=>x.depth>0)].filter(x=>x.type===type);
+  const onSide = x => r.strong===x.help;
+  const pressure = onSide(e.branches[1]) ? e.branches[1] :
+    [...e.branches,r.sky.find(onSide)].find(x=>x && onSide(x));
+  const type = pressure?.type;
+  let problem, reason, relief, limit;
+  if (pure || bare) {
+    const hidden = r.positions.filter(x=>x.depth>0 && !onSide(x));
+    problem = pure ? '印比集中，先辨能否顺势' : '明处缺少印比，先辨日主能否自立';
+    reason = pure?'明处与四支本气都在生扶日主，按普通旺衰看，要查这股力量有没有出口。':
+      '明处与四支本气都在克泄耗一侧，关键在于藏干里还有多少生扶。';
+    relief = hidden.length ? '反方向的字只有'+topicStars(hidden)+'，都藏在中余气。要看岁运中有没有同类透出或补根。':
+      '展开藏干也没有相反一侧的字，需要先核对特殊格局的条件。';
+    limit = '按普通格局看重制衡，按从格则看能否顺势。两种读法对同一个字的评价可能相反，这里保留分歧。';
+  } else {
+    const medicines = [
+      [1,'食伤能把同类的力量引向表达、创作和成果，也可看官杀能否约束比劫。'],
+      [4,'印星既能生身，又能制约食伤，减轻日主的耗泄。'],
+      [0,'比劫与日主同类，可以帮身任财。也要看印星是否有根，能否持续生身。'],
+      [4,'官杀可以生印，再由印生日主。若有食神制杀，还得看日主能否承担这份泄气。'],
+      [2,'财星能制约过多的印，也可看食伤能否把所学转为成果。']
+    ];
+    const [aid,mechanism]=medicines[type];
+    const xs=find(type).filter(x=>x.depth<=0);
+    const helpers=find(aid);
+    problem = ['同类集中，力量往哪里去','日主根浅，先看食伤泄气','财星耗身，能否承担经营事务','官杀克身，压力能否得到转化','印星生扶偏重，能否化为行动'][type];
+    if (type===1 && r.main.length) problem='食伤泄身，现有根气能否承接';
+    reason = topicStars(xs)+'，起到'+labels[type]+'的作用。'+
+      (r.strong?'本盘先按偏强看，需观察'+families[type]+'继续增加时是否失衡。':
+      '本盘暂按偏弱看，'+(r.main.length?'日主虽有本气根，仍需对照生扶。':'日主在四支没有本气根。'));
+    if (type===1 && e.money.prominent) reason+='食伤又生财，'+wu(r.dm)+'生'+element(1)+'、'+element(1)+'生'+element(2)+'，还要合看财星带来的耗力。';
+    relief = mechanism + (helpers.length?'盘中可查'+topicStars(helpers)+'。':'原局未见'+element(aid)+families[aid]+'，可留意岁运何时补入。');
+    const anchors=helpers.filter(x=>x.depth>=0);
+    const hit=r.clashes.find(c=>anchors.some(x=>x.i===c.i||x.i===c.j));
+    if (hit) {
+      const at=anchors.find(x=>x.i===hit.i||x.i===hit.j);
+      limit = (anchors.length===1?'地支中仅'+branchName(at)+'这一处藏'+element(aid)+'。':'')+
+        branchName(e.branches[hit.i])+'与'+branchName(e.branches[hit.j])+'相冲，牵动'+families[aid]+'所在的'+branchName(at)+'。这处支持要结合冲合看，不能直接删去。';
+    } else if (!helpers.length) limit='现有的'+families[type]+'若再从岁运得到同类支持，须同时查有没有其他力量制衡。';
+    else if (!anchors.length) limit=families[aid]+'虽在天干可见，地支却没有同五行的根，制衡的依据偏弱。';
+    else if (!helpers.some(x=>x.depth<0)) limit=families[aid]+'藏在地支，遇到同类透出的运年，可以再核对这条制衡关系。';
+    else limit=families[aid]+'既透干又有根，已有缓解条件。再看岁运有没有冲到根，或增加'+families[type]+'的力量。';
+  }
+  return '<div class="balance"><h3>'+problem+'</h3><p><b>病在何处</b>　'+reason+'</p>'+
+    '<p><b>如何调和</b>　'+relief+'</p><p><b>关键条件</b>　'+limit+'</p></div>'+
+    '<p class="subtle">这里沿用《神峰通考》的“病药”说法，指命局中的制约与缓解条件。具体判断采用本页的简化规则。</p>';
+}
+
+// Calendar charts use the same ten-year periods and annual pillars in both tabs.
+// A manual chart carries no inferred start date or direction.
+function yearPillar(year) {
+  return U.JIA_ZI[(year-4)%60];
+}
+function civilYear() {
+  return Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Hong_Kong',year:'numeric'}).format(new Date()));
+}
+function selectPeriod(i, preferred=civilYear()) {
+  if (!state.periods?.[i]) return;
+  period=i;
+  const dy=state.periods[i];
+  state.focusYear=preferred>=dy.getStartYear() && preferred<=dy.getEndYear() ? preferred : dy.getStartYear();
+}
+function resetTransit() {
+  period=0;
+  state.manualPeriod='';
+  const y=civilYear();
+  state.focusYear=y;
+  if (!state.periods) return;
+  const last=state.periods.length-1;
+  const nearest=Math.max(state.periods[0].getStartYear(),Math.min(y,state.periods[last].getEndYear()));
+  selectPeriod(state.periods.findIndex(a=>nearest>=a.getStartYear()&&nearest<=a.getEndYear()),nearest);
+}
+function transitChoice() {
+  const dy=state.periods?.[period];
+  const year=state.focusYear||civilYear();
+  const years=dy?dy.getLiuNian().map(x=>[x.getYear(),x.getGanZhi()]):[];
+  const annual=years.find(v=>v[0]===year)?.[1]||yearPillar(year);
+  return {dy,year,annual,years,decade:dy?dy.getGanZhi():state.manualPeriod||''};
+}
+function transitControls(choice) {
+  const {dy,year,years}=choice;
+  const option=(value,title,selected)=>'<option value="'+value+'"'+(selected?' selected':'')+'>'+title+'</option>';
+  const periods=dy?state.periods.map((x,i)=>option(i,x.getGanZhi()+' · '+x.getStartYear()+'–'+x.getEndYear(),i===period)).join(''):
+    option('','仅看流年',!state.manualPeriod)+U.JIA_ZI.map(x=>option(x,x,x===state.manualPeriod)).join('');
+  const annuals=dy?years:seq(299,i=>[1901+i,yearPillar(1901+i)]);
+  return '<div class="transitFields"><label>'+(dy?'选择大运':'手选已知大运')+
+    '<select id="readingPeriod">'+periods+'</select></label><label>选择流年<select id="readingYear">'+
+    annuals.map(([y,gz])=>option(y,y+' · '+gz,y===year)).join('')+'</select></label></div>';
+}
+
+const transitThemes={
+  正印:['深造与资质','进修、考证或申请导师支持','把报名、准备和交付的时间放到一起，检查是否与已有工作冲突。'],
+  偏印:['研究与转向','专业转向、研究选题或独立学习','改变方向前先确认已有成果哪些可以保留，给阶段成果定一个完成时间。'],
+  比肩:['独立与同伴','独立承担任务、同辈竞争或分工','合作前说清谁能决定方向、谁负责交付，避免同一件事重复投入。'],
+  劫财:['合作与分配','合伙、人情往来和资源分配','把投入、署名、分工和退出条件讲清楚，尤其留意口头承诺。'],
+  食神:['技能与成果','作品发表、技术服务或教学','先排清交付和维护各占多少时间，给长期积累留出余地。'],
+  伤官:['表达与改变','答辩、创新、岗位调整或流程改进','涉及评审和规则变动时，准备好证据与具体替代方案。'],
+  正财:['收入与家用','固定报酬、家庭分工或长期经营','核对实际工作量和报酬约定，和家人谈清固定支出由谁承担。'],
+  偏财:['项目与经营','项目合作、客户变化与临时机会','核对合作范围、回款约定和后续责任，分清意向与已确认的订单。'],
+  正官:['岗位与考核','入职、考核、资格要求和正式承诺','提前核对所需材料、岗位权限和截止时间，尤其留意新增加的责任。'],
+  七杀:['竞争与责任','竞争选拔、突发任务和责任变化','把硬性期限、可协商事项和能请求的支持分开，避免责任超过权限。']
+};
+function formsPair(list,a,b) {
+  return list.split(' ').some(pair=>pair===a+b||pair===b+a);
+}
+function branchLink(a,b) {
+  if (a===b) return '同支';
+  if (Math.abs(Z.indexOf(a)-Z.indexOf(b))===6) return '相冲';
+  if (formsPair(branchPairs,a,b)) return '六合';
+  if (formsPair(harmPairs,a,b)) return '相害';
+  if (formsPair(breakPairs,a,b)) return '相破';
+  return '';
+}
+function transitPillar(gz,label,r) {
+  const [g,z]=gz,main=hide(z)[0],sky=god(g),base=god(main);
+  const ties=r.p.flatMap((pillar,i)=>{
+    const relation=branchLink(z,pillar[1]);
+    if (!relation) return [];
+    const name=titles[i][0]+'支'+color(pillar[1]);
+    const focus=['家庭背景与外部人际','学业、单位与工作安排','婚恋与共同生活','项目成果和长期计划'][i];
+    const text=['相害','相破'].includes(relation)?'核对'+focus+'中容易忽略的约定':relation==='相冲'?'留意'+focus+'中的时间或安排变动':
+      relation==='六合'?'关注'+focus+'中的合作与牵挂':'可复查'+focus+'中反复出现的议题';
+    return ['与'+name+relation+'，'+text];
+  });
+  const note=ties.length?color(z)+ties.join('。'+color(z))+'。':'与原局四支未见同支、六合、六冲、六害或六破。';
+  const unions=r.p.flatMap(([a],i)=>formsPair(stemPairs,g,a)?[titles[i][0]+'干'+color(a)]:[]);
+  const union=unions.length?label+'天干'+color(g)+'与'+unions.join('、')+'有五合关系，暂不论化。':'';
+  const sources=r.positions.filter(x=>x.depth>=0 && x.g===g);
+  const repeats=r.sky.filter(x=>x.g===g);
+  const change=repeats.length?'与原局'+placesOf(repeats)+'同干。':sources.length?
+    '原局'+placesOf(sources)+'，在'+label+'天干再见。':g===r.dm?'与日干相同。':'';
+  return '<article class="transitLine"><h4>'+label+' '+pair(gz)+' · '+transitThemes[sky][0]+'</h4>'+
+    '<p>天干'+color(g)+'为'+ref(sky)+'，地支'+color(z)+'本气'+color(main)+'为'+ref(base)+'。'+change+union+'</p>'+
+    '<p>可关注'+transitThemes[sky][1]+(base===sky?'':'，也兼看'+transitThemes[base][1])+'。</p>'+
+    '<p class="subtle">'+note+'</p></article>';
+}
+function transitAdvice(choice,r) {
+  const {annual,decade}=choice;
+  const y=annual[0],theme=transitThemes[god(y)];
+  const paragraphs=[];
+  if (decade) {
+    const d=decade[0];
+    const dyTheme=transitThemes[god(d)][0];
+    const link=branchLink(decade[1],annual[1]);
+    const flow=index(d,y);
+    const relation=['同属'+wu(d),'生流年'+wu(y),'克流年'+wu(y),'受流年'+wu(y)+'所克','受流年'+wu(y)+'所生'][flow];
+    const reading=[
+      '两者的天干五行相同，可以把'+theme[0]+'当作今年反复核对的重点。',
+      '先看大运中的'+dyTheme+'，怎样给这一年的'+theme[0]+'提供条件。',
+      '大运里的'+dyTheme+'可能牵制今年的'+theme[0]+'，要核对两者能否兼顾。',
+      '今年的'+theme[0]+'可能改变原先围绕'+dyTheme+'的安排。',
+      '可把今年的'+theme[0]+'与大运中的'+dyTheme+'联系起来，观察前者能否支持后者。'
+    ][flow];
+    const pairNote=decade===annual?'岁运干支完全相同，同一主题会被重复提示。':
+      link?'运支'+color(decade[1])+'与流年地支'+color(annual[1])+link+'。':'';
+    paragraphs.push((flow===0?'大运与流年天干':'运干'+color(d)+wu(d))+relation+'。'+reading+pairNote);
+  }
+  const important=r.positions.filter(x=>x.depth>=0 && (x.type===0||x.type===4));
+  const hit=important.filter(x=>branchLink(annual[1],x.z)==='相冲');
+  const movesRoot=hit.length?'流年'+annual[1]+'冲到'+topicStars(hit)+'所在的地支，可复查原局受冲位置对日主的支持。':'';
+  const helps=[0,4].includes(index(r.dm,y));
+  const branch=hide(annual[1])[0];
+  const rooted=wu(branch)===wu(r.dm);
+  const already=r.main.length>0;
+  const extra=rooted?'流年地支'+color(annual[1])+'的本气'+color(branch)+'与日主同属'+wu(r.dm)+'，'+
+    (already?'原有同类根又得到呼应。':'为原局缺少的同类本气根提供了这一年的支持。'):'';
+  const focus=r.strong?(helps?'日主原已偏强，流年天干继续生扶，重点看精力能否转成实际成果。':'流年天干带来克泄耗，重点看原有力量是否得到疏导。'):
+    (helps?'流年天干增加生扶，可留意能借助的学习资源、团队和同伴。':'流年天干又见克泄耗，要把可用时间和已有责任一起考虑。');
+  paragraphs.push(extra+movesRoot+focus+theme[2]);
+  return '<div class="yearAdvice"><b>'+choice.year+' 年值得留意</b>'+paragraphs.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+}
+function transitReading(r) {
+  const c=transitChoice();
+  const shift=c.dy && c.year===c.dy.getStartYear();
+  const note=c.dy?'按起运年份分组，流年以立春为界。'+(shift?'本年是交运年，所选大运只适用于交运之后。':'交运以实际交运日为界。'):
+    '手填四柱无法唯一确定起运时间。可单看流年，或手选已知的大运作对照。流年按立春换年。';
+  return '<div id="transitReading">'+transitControls(c)+'<p class="subtle">'+note+'</p>'+
+    (c.decade?transitPillar(c.decade,c.dy?'大运':'手选大运',r):'')+
+    transitPillar(c.annual,c.year+' 流年',r)+transitAdvice(c,r)+
+    '<p class="subtle">以上只对照岁运干支、原局十神和天干五合及地支同支、合冲害破。用来提示可复核的事务，不推断具体事件或吉凶。</p></div>';
+}
+function refreshTransit(control) {
+  const panel=$('transitReading');
+  const top=panel.getBoundingClientRect().top;
+  panel.outerHTML=transitReading(readStructure());
+  $(control).focus({preventScroll:true});
+  window.scrollBy(0,$('transitReading').getBoundingClientRect().top-top);
+}
+document.addEventListener('change',event=>{
+  const {id,value}=event.target;
+  if (id==='readingPeriod') {
+    if (state.periods) selectPeriod(Number(value));
+    else state.manualPeriod=value;
+  } else if (id==='readingYear') state.focusYear=Number(value);
+  else return;
+  refreshTransit(id);
+});
+
 function analysisReport(){
- const r=readStructure(),{p,dm,month,base,season,root,sky,clashes,patterns}=r;
+ const r=readStructure(),{p,dm,month,base,root,sky,clashes}=r;
  const ix=Z.indexOf(month),b=wu(base),w=wu(dm);
  const monthShown=sky.filter(x=>x.g===base);
  const transfer=monthShown.length?'本气'+base+'又透在'+monthShown.map(x=>x.loc).join('、')+'，月支给它提供了本气根。':dm===base?'月支本气与日干相同，日主直接通根于月令。':'月支本气'+base+'没有透到天干，需把它与明透的十神分开看。';
@@ -873,19 +1285,21 @@ function analysisReport(){
    const foundation=roots(x.g);
    return '<div class="stemLine"><span>'+showPlace(x)+'</span><span>'+ref(x.name)+' · '+effects[x.type]+'</span><span>'+(foundation.length?'通根于'+foundation.join('、'):'地支未见同类根')+'</span></div>'
  }).join('');
- const pure=r.support.length===3&&p.every(([,z])=>[0,4].includes(index(dm,hide(z)[0])));
- const extras=r.positions.filter(x=>!x.help);
- const concentrated='<div class="combo"><strong>为什么要对照'+ref('从旺')+'与'+ref('从强')+'？</strong><p>四支本气中，有 '+r.main.length+' 处与日主同类，另有 '+(4-r.main.length)+' 处为印。'+(extras.length?'再看另一侧，'+extras.map(x=>showPlace(x)+'为'+x.name).join('，')+'。这些字都没有透到天干，不宜仅凭藏干中的一对关系判格。':'把所有藏干展开，也没有发现食伤、财星或官杀。')+'</p><p>按《滴天髓阐微》的分法，比劫占主导时优先对照从旺，印比共同成势时再查从强。这里保留两种读法，先观察印与比劫各占什么位置。</p></div>';
- const patternText=pure?concentrated:patterns.length?patterns.slice(0,2).map(m=>patternLine(m,r)).join(''):'<p>这张盘没有筛出同时具备两类相关十神、且至少一类透干的组合。可以先从月令和根气入手。</p>';
- const sub=(i,title)=>'<h3 class="readTitle"><span>0'+i+'</span>'+title+'</h3>';
+ const evidence=topicEvidence(r);
+ const sub=(i,title)=>'<h2 id="chapter'+i+'" tabindex="-1" class="readTitle"><span>0'+i+'</span>'+title+'</h2>';
+ const shortcuts=['全局','月令','生克','组合','病药','事务','岁运'].map((title,i)=>
+   '<button type="button" data-chapter="'+(i+1)+'">'+title+'</button>').join('');
  const key=r.main.length?'本气根 '+r.main.length+' 处':root.length?'根在中气或余气':'地支无同类根';
- return '<article class="analysis"><div class="overview"><div class="row"><small>'+(state.example?'教学示例':'本次排盘')+' · '+p.join('　')+'</small><span class="badge">'+r.axis+'</span></div><h2>'+color(dm)+w+'日主 · '+r.tendency+'</h2><p class="verdictWhy">'+r.why+'</p><p class="counter"><b>还要看</b>　'+r.caveat+'</p>'+(r.hinge?'<p class="turning">'+r.hinge+'</p>':'')+'<div class="readFacts"><span>'+month+'月 · '+god(base)+'</span><span>'+key+'</span><span>印比透干 '+r.support.length+' 处</span></div><details class="decision"><summary>为什么这样判？</summary><p>'+r.trace+'</p><p>这是本工具的简化读法。先看月支本气，再查年、日、时三支中的同类本气根或两处印星，最后比较有根的天干。本气根优先，中余气根只在前者相当时辅助比较。两处本气根又逢月令生扶时优先看强，失令又无本气根、印星本气不到两处时优先看弱。其余情况若地支和有根天干一致指向另一侧，再修正月令初判。相冲另列提示，不直接删根。</p></details></div>'+
- sub(1,'月令和根气')+'<p>'+color(month)+'月从'+gates[ix]+'交节起，到'+gates[(ix+1)%12]+'交节前。月支本气为'+color(base)+b+'，对日主是'+ref(god(base))+'。'+transfer+'</p><p>'+rootsText+help+'</p><p>'+clashText+' <button class="link" data-tab="2">查看合冲</button></p>'+
- sub(2,'哪些字在生扶，哪些字在克泄耗')+'<div class="stemLines">'+stemLine+'</div><p>'+(r.support.length?'生扶一侧有'+placesOf(r.support)+'。':'年、月、时三干都在克泄耗一侧。')+(r.other.length&&r.support.length?'克泄耗一侧有'+placesOf(r.other)+'。':'')+'上表按同五行找根，各根的分量还要看月令与藏干层次。</p>'+
- sub(3,'先看哪些十神组合')+'<p class="subtle">'+(pure?'印比集中时，先查是否有足以制衡它们的力量。':'优先展示相关十神均透干的组合，再看藏干。是否成格还需结合强弱与位置。')+'</p>'+patternText+
- (!pure&&patterns.length>2?'<div class="moreMatches">还可以对照 '+patterns.slice(2).map(m=>ref(m.t.name)).join(' · ')+'</div>':'')+
- sub(4,'命盘详析')+dailyReading(r)+
- '<p class="note">本页采用传统子平法的简化读法，只看原局。按月支本气、通根、印比与克泄耗作初判，不对各支打分，也不自动推定合化、从格或吉凶。生活取象不代表个人性格或未来事件。</p><div class="hint"><button data-tab="0">← 回到四柱</button><button data-guide="2">十神速查</button><button data-tab="3">查看大运流年 →</button></div></article>'
+ return '<article class="analysis"><div class="chapterNav">'+shortcuts+'</div>'+
+ sub(1,'整体命局与成因')+'<div class="overview"><div class="row"><small>'+(state.example?'教学示例':'本次排盘')+' · '+p.join('　')+'</small><span class="badge">'+r.axis+'</span></div>'+shapeOfChart(r,evidence)+'<p class="verdictWhy"><b>'+r.tendency+'。</b>'+r.trigger+'</p><p class="counter"><b>还要看</b>　'+r.caveat+'</p>'+(r.hinge?'<p class="turning">'+r.hinge+'</p>':'')+'<div class="readFacts"><span>'+month+'月 · '+god(base)+'</span><span>'+key+'</span><span>印比透干 '+r.support.length+' 处</span></div><details class="decision"><summary>为什么这样判？</summary><p>'+r.trace+'</p><p>这是本工具的简化读法。先看月支本气，再查年、日、时三支中的同类本气根或两处印星，最后比较有根的天干。本气根优先，中余气根只在前者相当时辅助比较。两处本气根又逢月令生扶时优先看强，失令又无本气根、印星本气不到两处时优先看弱。其余情况若地支和有根天干一致指向另一侧，再修正月令初判。相冲另列提示，不直接删根。</p></details></div>'+
+ sub(2,'月令和根气')+'<p>'+color(month)+'月从'+gates[ix]+'交节起，到'+gates[(ix+1)%12]+'交节前。月支本气为'+color(base)+b+'，对日主是'+ref(god(base))+'。'+transfer+'</p><p>'+rootsText+help+'</p><p>'+clashText+' <button class="link" data-tab="2">查看合冲</button></p>'+
+ sub(3,'哪些字在生扶，哪些字在克泄耗')+'<div class="stemLines">'+stemLine+'</div><p>'+(r.support.length?'生扶一侧有'+placesOf(r.support)+'。':'年、月、时三干都在克泄耗一侧。')+(r.other.length&&r.support.length?'克泄耗一侧有'+placesOf(r.other)+'。':'')+'天干按同五行查根。</p>'+
+ branchForces(r)+
+ sub(4,'十神组合与个人影响')+patternReport(r)+
+ sub(5,'命局的病与药')+balanceReport(r,evidence)+
+ sub(6,'学业、事业、从商与婚恋')+directionReading(r)+
+ sub(7,'大运流年与注意事项')+transitReading(r)+
+ '<p class="note">本页采用传统子平法的简化读法，原局与岁运分开对照。供传统文化学习，不自动推定合化、从格或吉凶。</p><div class="hint"><button data-tab="0">← 回到四柱</button><button data-guide="2">十神速查</button><button data-tab="3">查看大运流年 →</button></div></article>'
 }
 
 

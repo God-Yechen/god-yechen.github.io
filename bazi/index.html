@@ -33,10 +33,6 @@
 <div class="fields"><select id="yearPick" aria-label="选择出生年份"></select><label hidden id="yearBox"><input id="year" inputmode="numeric" value="1998" maxlength="4" aria-label="年">年</label><select id="month" aria-label="月"></select><select id="day" aria-label="日"></select></div>
 <div class="label">出生时间 <small>北京时间 UTC+8</small></div>
 <div class="fields two"><select id="hour" aria-label="时"></select><select id="minute" aria-label="分"></select></div>
-<div class="label">性别 <small>用于推算大运顺逆</small></div>
-<div class="fields two gender">
-<label><input type="radio" name="gender" value="1" checked>男</label><label><input type="radio" name="gender" value="0">女</label>
-</div>
 <details id="advanced"><summary>排盘设置 <small id="optInfo">零点换日</small></summary>
 <label class="option"><input type="checkbox" id="zi">子初换日（23:00）</label>
 <label class="option"><input type="checkbox" id="trueTime">真太阳时校正</label>
@@ -45,7 +41,11 @@
 <p class="note">按经度和均时差近似校正日、时柱。年柱、月柱和起运仍按实际交节时刻计算。</p></div>
 <p class="note">统一使用东八区标准时间，未自动还原历史夏令时。立春换年，交节换月。</p>
 </details></div>
-<div id="manual" hidden><div id="manualFields"></div><p class="note">按年、月、日、时输入八个字。手填模式只分析原局，不推算起运时间。</p></div>
+<div id="manual" hidden><div id="manualFields"></div><p class="note">按年、月、日、时输入八个字。第七项可选流年或手填已知大运，起运时间需用出生日期推算。</p></div>
+<div class="label">性别 <small>用于大运顺逆与传统婚恋取象</small></div>
+<div class="fields two gender">
+<label><input type="radio" name="gender" value="1" checked>男</label><label><input type="radio" name="gender" value="0">女</label>
+</div>
 <p id="error" role="alert" hidden></p>
 <button class="submit" type="submit">开始排盘 <span>→</span></button>
 <div class="privacy"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5Z"/><path d="m9 12 2 2 4-5"/></svg>仅在本机计算，不上传出生信息</div>
