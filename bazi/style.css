@@ -306,3 +306,16 @@ h3{font-size:15px}
  .balance,.transitLine,.yearAdvice{break-inside:avoid}
  .patternGroup::details-content{display:block;content-visibility:visible}
 }
+
+.outlook{display:inline-block;color:var(--accent)}
+#boundary{padding:12px 15px;background:var(--tint);border-radius:9px;margin:10px 0;font-size:13px;line-height:1.8}
+#boundary button,.phaseButtons button{display:block;margin:6px 0;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+#boundary button[aria-pressed=true],.phaseButtons button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--tint)}
+.yearRange{font-size:13px;margin:10px 0 15px;padding:12px 14px;background:var(--pale);border-radius:9px}
+.phaseButtons{display:flex;flex-wrap:wrap;gap:7px}
+.reality,.checkReason{font-size:13px;border-left:2px solid var(--accent);padding-left:11px;margin:9px 0;color:var(--ink)}
+.lifeTopic p>b:first-child,.reality b{color:var(--accent)}
+.analysis .decision,.analysis .counter{overflow-wrap:anywhere}
+#jumpFromReport{margin-top:12px}
+@media(max-width:540px){.stemLine{grid-template-columns:18% 24% minmax(0,1fr)}.phaseButtons button{padding:6px 8px}.yearRange{padding:10px}}
+@media print{.phaseButtons,#jumpFromReport,#boundary button[aria-pressed=false]{display:none}}

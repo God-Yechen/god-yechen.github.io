@@ -32,7 +32,7 @@
 <div class="label">出生日期 <button type="button" id="yearToggle" class="link">手输年份</button></div>
 <div class="fields"><select id="yearPick" aria-label="选择出生年份"></select><label hidden id="yearBox"><input id="year" inputmode="numeric" value="1998" maxlength="4" aria-label="年">年</label><select id="month" aria-label="月"></select><select id="day" aria-label="日"></select></div>
 <div class="label">出生时间 <small>北京时间 UTC+8</small></div>
-<div class="fields two"><select id="hour" aria-label="时"></select><select id="minute" aria-label="分"></select></div>
+<div class="fields"><select id="hour" aria-label="时"></select><select id="minute" aria-label="分"></select><select id="second" aria-label="秒，可留空"></select></div>
 <details id="advanced"><summary>排盘设置 <small id="optInfo">零点换日</small></summary>
 <label class="option"><input type="checkbox" id="zi">子初换日（23:00）</label>
 <label class="option"><input type="checkbox" id="trueTime">真太阳时校正</label>
@@ -55,6 +55,7 @@
 <div class="row"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5M12 11v2"/></svg>排盘结果</h2>
 <div class="actions"><button id="copy" title="复制四柱"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>复制</button><button id="print"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3"/><path d="M6 14h12v7H6z"/></svg>打印</button></div></div>
 <div id="meta" aria-live="polite"></div>
+<div id="boundary" aria-live="polite" hidden></div>
 <div id="tabs" class="tabs"></div>
 <div id="content"></div>
 </section></div>
