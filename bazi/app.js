@@ -705,8 +705,7 @@ function chartRelations(r) {
   const joins=[];
   r.p.forEach(([g],i)=>r.p.forEach(([other],j)=>{
     if (i<j && formsPair(stemPairs,g,other)) {
-      joins.push(titles[i][0]+'干'+color(g)+'与'+titles[j][0]+'干'+color(other)+'五合'+
-        (j===i+1?'（相邻）':'（隔柱）'));
+      joins.push({i,j});
     }
   }));
   return {links,groups,joins};
@@ -766,12 +765,98 @@ function sharedRootNotes(r) {
   return r.families.filter(f=>f.visible.length>1 && f.roots.length).map(f=>
     placesOf(f.visible)+'共用'+f.roots.map(branchName).join('、')+'的'+wu(f.first.g)+'根，按地支计 '+f.roots.length+' 处。').join('');
 }
+// 两柱的联系用实际相处对象描述。优先列出涉及的两支，再说作用。
+const pillarMatters={
+  '01':['父母和其他长辈','家庭规矩、照护分工'],
+  '02':['伴侣和家中长辈','探亲、居住安排'],
+  '03':['你和家中长辈','照护责任与个人长期规划'],
+  '12':['父母和伴侣','居住选择、家庭决策'],
+  '13':['你和父母','今后去向、家庭责任'],
+  '23':['你和伴侣','共同生活和长期发展']
+};
+const branchEffects={
+  六合:'较容易取得共识，宜保留各自的决定空间',
+  相冲:'容易出现意见分歧，宜先明确各自底线',
+  相害:'容易因顾虑没说开而产生误解，宜直接说明需求',
+  相破:'容易出现约定反复、分工落空的情况，变动时宜及时沟通'
+};
+const stemEffects={
+  '02':'钱和人情容易互相牵制，合伙前宜谈清分配',
+  '03':'容易在同伴情面和岗位职责之间为难，办事宜守边界',
+  '13':'个人表达容易受管理要求约束，宜争取明确的自主空间',
+  '14':'师长指导有助于提升专业表达，也要防止依赖认可而迟迟不动手',
+  '24':'短期回报和长期学习容易争用精力，宜留出稳定的进修时间',
+};
+
+const groupEffects=[
+  '同辈合作和竞争更值得关注，宜事先明确分工与利益归属',
+  '表达、创作和专业输出是重点，宜控制同时承担的任务量',
+  '资源和收支安排是重点，宜量力承接业务，避免过度承诺',
+  '工作责任和考核压力更值得关注，宜明确自己的权限和期限',
+  '师长支持和学习积累是重点，宜听取有经验者的建议，也要保留独立判断'
+];
+const stemMatters=['同伴关系','专业表达','收入与资源','岗位责任','学习与师长支持'];
 function relationNotes(r) {
-  const links=r.links.map(({a,b,kinds})=>branchName(a)+'与'+branchName(b)+kinds.join('、'));
-  const groups=r.groups.map(g=>g.members.join('')+g.kind+g.element+'，涉及'+familyNames[g.type]);
-  const all=[...links,...groups,...r.joins];
-  return all.length?all.join('。')+'。合会按成组记录，保留原藏干，不直接合化或删根。':'原局未见五合、六合、六冲、六害、六破或完整三合三会。';
+  const rows=[];
+  const add=(fact,impact)=>rows.push('<p><b>'+impact+'。</b><br><span class="subtle">'+fact+'</span></p>');
+  for (const {a,b,kinds} of r.links) {
+    const [people,subject]=pillarMatters[String(a.i)+b.i];
+    const impact=kinds.map(kind=>branchEffects[kind]).join('，但也');
+    let fact=branchName(a)+'与'+branchName(b)+kinds.join('、')+'，本气分别为'+a.name+'、'+b.name+'。';
+    if (kinds.includes('相冲')) {
+      const roots=[a,b].filter(x=>x.help);
+      if (roots.length) fact+=roots.map(x=>branchName(x)+'为'+familyNames[x.type]+'本气根').join('，')+'，受冲后生扶力度有变数。';
+    }
+    add(fact,people+'在'+subject+'上'+impact);
+  }
+  for (const g of r.groups) {
+    const fact=g.members.join('')+g.kind+g.element+'，按'+g.element+'取象，涉及'+familyNames[g.type]+'。';
+    add(fact,groupEffects[g.type]);
+  }
+  const jointEffects=new Map();
+  for (const {i,j} of r.joins) {
+    const a=r.p[i][0],b=r.p[j][0];
+    const name=k=>k===2?'日主':god(r.p[k][0]);
+    const fact=titles[i][0]+'干'+color(a)+'（'+name(i)+'）与'+titles[j][0]+'干'+color(b)+'（'+name(j)+'）五合'+
+      (j===i+1?'，两干相邻。':'，两干隔柱。');
+    const types=[i,j].filter(k=>k!==2).map(k=>index(r.dm,r.p[k][0])).sort();
+    const impact=types.length===1?'个人选择容易受'+stemMatters[types[0]]+'牵动，宜保留自主决定的余地':
+      stemEffects[types.join('')];
+    if (!jointEffects.has(impact)) jointEffects.set(impact,[]);
+    jointEffects.get(impact).push(fact);
+  }
+  for (const [impact,facts] of jointEffects) add(facts.join(''),impact);
+  if (!rows.length) return '<p>原局未见五合、六合、六冲、六害、六破或完整三合三会。</p>';
+  return '<div class="reality">'+rows.join('')+'</div>'+
+    '<p class="subtle">以上按柱位和十神取象，合会保留原藏干，未自动按合化处理。</p>';
 }
+
+const forceAdvice={
+  正印:'多听取师长和贵人的建议，主动争取专业指导，重要决定自己把关。',
+  偏印:'重视有专长的前辈和不同思路，避免反复推敲而拖延行动。',
+  比肩:'善用同辈互助，分工后给对方独立处理的空间。',
+  劫财:'朋友之间宜分清人情与利益，合伙前谈清责任和分配。',
+  食神:'宜长期打磨一项专长，保持稳定产出，避免过度消耗精力。',
+  伤官:'保留独立见解，注意进言的时机和分寸，少用指责的语气。',
+  正财:'重视稳定收入和履约能力，先安排固定开支再承诺额外负担。',
+  偏财:'留意外部合作机会，先确认对方能兑现的条件，量力投入。',
+  正官:'争取职责清楚的岗位，主动了解考核标准，避免权责失衡。',
+  七杀:'分清任务轻重，遇到超出权限的压力宜尽早争取支持。'
+};
+function branchForces(r) {
+  const labels=['比劫帮身','食伤泄身','财星耗身','官杀克身','印星生身'];
+  return '<div class="forceRows">'+[4,0,3,1,2].map(type=>{
+    const f=r.families[type];
+    const evidence=f.all.map(x=>showPlace(x)+'（'+x.name+
+      (x.depth>=0?'·'+depthNames[x.depth]:'')+'）').join('、');
+    const names=[...new Set((f.core.length?f.core:f.all).map(x=>x.name))];
+    const advice=names.map(name=>forceAdvice[name]).join('');
+    return '<div><b>'+labels[type]+'</b><span>'+
+      (advice?'<strong>'+advice+'</strong><br>':'')+
+      '<span class="subtle">'+(evidence||'原局未见')+'</span></span></div>';
+  }).join('')+'</div>';
+}
+
 
 // Qualitative screen. Compare distinct sources of support, not counts of stems.
 // "mixed" is an unresolved judgment, not a numeric balance score.
@@ -821,7 +906,7 @@ function strengthReading(r) {
   const counter=direction==='strong'?drains:backing;
   const key=counter.flatMap(f=>f.visible.length?f.visible:f.main);
   const contrast='生扶见'+topicStars(core.filter(x=>x.help))+'。克泄耗见'+topicStars(core.filter(x=>!x.help))+'。';
-  const note=key.length?'反向证据有'+topicStars(key)+'。'+(counter.some(f=>f.grounded)?'其中有天干通根，不能只看月令。':'还要查这些字能否得到接应。'):'反向作用要再查中余气和岁运。';
+  const note=key.length?'另一侧有'+topicStars(key)+'。'+(counter.some(f=>f.grounded)?'其中有天干通根，不能只看月令。':'还要查这些字能否得到接应。'):'反向作用要再查中余气和岁运。';
   const conflicts=r.clashes.filter(({a,b})=>a.help||b.help).map(({a,b})=>
     branchName(a)+'与'+branchName(b)+(b.i===a.i+1?'相邻相冲':'隔柱相冲'));
   const hinge=challenged?conflicts.join('、')+'。本页保留受冲的根，但不视作稳固支持。若按完整根气看，旺衰判断可能改变。':'';
@@ -843,31 +928,65 @@ function shapeOfChart(r) {
   const line=out.length?'本气'+month.g+'在'+placesOf(out)+'同字透出。':
     (month.g===r.dm?'本气与日干相同。':'月令本气未透。')+(others.length?'月支另有藏干在'+topicStars(others)+'透出。':'');
   const header=r.month+'月本气为'+month.name;
-  const leading=r.patterns.find(m=>m.connected && m.monthly);
-  const clue=leading?'月令参与的组合可先核对“'+(neutralNames[leading.name]||leading.name)+'”，成立条件见第 4 节。':'';
   return '<h2>'+color(r.dm)+wu(r.dm)+'日主 · '+header+' <span class="outlook">'+r.tendency+'</span></h2>'+
-    '<p>'+line+sharedRootNotes(r)+clue+'</p>';
+    profileReading(r)+'<p>'+line+sharedRootNotes(r)+'</p>';
 }
 
-// Screen relationships before displaying a named pattern. Mere co-occurrence
-// stays in the dictionary, where readers can check every role against the chart.
-const patternMeaning={
-  杀印相生:'七杀生印，印再生身。可从严格要求与学习支持如何衔接来理解。',
-  官印相生:'官生印，印再生身。传统上可把制度要求与资历放在一起看。',
-  食神制杀:'食神制约七杀。可借技术训练与应对压力的关系理解。',
-  伤官佩印:'印能制约伤官，也能生身。可用“提出质疑，再以所学验证”理解这组关系。',
-  食神生财:'食神所代表的五行生财。可对照技能成果与报酬之间的联系。',
-  伤官生财:'伤官所代表的五行生财。可对照改进方案与市场需求。',
-  财生官:'财能生官。可对照可用资源和岗位职责是否配套。',
-  财滋杀:'财能生杀。可从业务扩展与责任增加的关系理解。',
-  财官印相生:'财生官、官生印。要逐段看资源、职责和学习支持能否衔接。',
-  伤官见官:'伤官克正官。可对照独立表达和遵循规范间的张力。',
-  枭神夺食:'偏印能克食神。要先查食神是否有用并确实受损，才谈“夺食”。',
-  财破印:'财能克印。若印是重要支持，才需进一步查财是否损印。',
-  比劫夺财:'比劫与日主同类，都能克财。身弱时还要考虑同类帮身的一面。',
-  官杀混杂:'官杀同见，要看能否分出主次，有没有合去或制约其中一方。',
-  食伤泄秀:'日主生食伤。若日主有余力，可借作品与表达理解泄秀。'
+// 性格、思路和优势取月令，外在做法取可见的天干。组合的影响单列在第四节。
+const traitReadings={
+  正印:{nature:'温和谨慎，重视信任与安全感',mind:'习惯先理清原理，再结合前人的经验判断',action:'愿意听取师长意见，做事讲求准备充分',strength:'善于吸收、归纳和传授知识',risk:'容易依赖认可，独立决断偏慢'},
+  偏印:{nature:'敏锐内敛，独立意识较强',mind:'喜欢从细节和反常之处追究原因',action:'习惯独自钻研，倾向自己验证结论',strength:'观察细致，能从不同角度找到解法',risk:'容易过度推敲，影响行动和沟通'},
+  比肩:{nature:'自主性强，看重平等和个人空间',mind:'重视亲身经验，倾向自己作判断',action:'愿意独当一面，希望掌握自己的进度',strength:'有主见，做事有持续性',risk:'坚持己见时容易忽略不同意见'},
+  劫财:{nature:'好胜，重义气，参与意识强',mind:'对机会和竞争敏感，决策较快',action:'善于召集同伴，愿意主动争取资源',strength:'行动力强，能调动身边的人',risk:'容易因人情承诺过多，忽略利益边界'},
+  食神:{nature:'随和耐心，重视生活品质和做事节奏',mind:'偏重实践，习惯从反复尝试中总结规律',action:'乐于分享经验，愿意把成果反复打磨',strength:'能把复杂内容讲清楚，擅长稳定产出',risk:'节奏被打乱时容易拖延，处理冲突偏慢'},
+  伤官:{nature:'有主见，表达直接，对不合理的要求较敏感',mind:'习惯先找漏洞，再想更有效的办法',action:'倾向主动提出异议，争取改进空间',strength:'善于发现问题，表达和创新意识强',risk:'容易急于纠正别人，忽略对方的感受'},
+  正财:{nature:'务实稳健，重承诺和确定性',mind:'重视投入、回报和可持续性',action:'倾向先定预算和期限，再按计划执行',strength:'善于管理细节，履约意识强',risk:'容易过于计较眼前得失，调整计划偏慢'},
+  偏财:{nature:'灵活外向，重视人情和机会',mind:'善于把人脉、资源与需求联系起来',action:'愿意主动牵线，同时推进几件事',strength:'善于协调资源，适应变化快',risk:'容易分散精力，对后续成本估计不足'},
+  正官:{nature:'自律稳重，在意责任和声誉',mind:'先看规则、职责和后果，再做取舍',action:'做事有章法，重视交代与承诺',strength:'可靠、有秩序，适合统筹进度',risk:'容易给自己过高要求，遇到变化时顾虑较多'},
+  七杀:{nature:'果断好强，对压力和竞争敏感',mind:'习惯先判断风险和轻重缓急',action:'遇到压力会主动承担，倾向迅速作决定',strength:'执行力强，能迅速抓住重点',risk:'容易长期紧绷，急于求成时耐心不足'}
 };
+
+// 组合同时说明可发挥的优势和容易遇到的阻力。
+const combinationReadings={
+  杀印相生:['善于把压力转化为学习动力，适应高要求的环境','缺少指导时容易独自扛下过多责任'],
+  官印相生:['学习有章法，能把专业知识用到管理与执行中','容易过分依赖既有规范和外部评价'],
+  食神制杀:['临场较沉着，善于凭专业能力化解压力','任务过多时，容易因持续消耗而失去耐心'],
+  伤官佩印:['有独立见解，善于用知识和证据支撑自己的判断','对依据要求高，遇到质疑容易反复争辩'],
+  食神生财:['擅长把熟练技能转为稳定的产品或服务','容易低估持续交付所需的时间和精力'],
+  伤官生财:['市场敏感度较高，善于把改进思路转化为商业价值','容易频繁改变方向，忽略成本与收尾'],
+  财生官:['善于统筹资源，有承担管理职责的倾向','容易接下超出权限和精力的责任'],
+  财滋杀:['机会意识强，在竞争和期限压力下行动较快','容易高估承受力，机会越多越难兼顾'],
+  财官印相生:['重视专业积累，善于协调资源、职责与学习机会','容易同时追求回报、职位和资历，分散精力'],
+  伤官见官:['独立判断强，善于发现制度或流程中的问题','直言批评时，容易和管理者产生分歧'],
+  枭神夺食:['钻研细致，擅长探索少见的思路','思虑过重时，容易影响表达、动手和持续产出'],
+  财破印:['重视实际回报，善于判断知识的应用价值','短期收益容易挤占长期学习和积累的时间'],
+  比劫夺财:['擅长借助同伴力量争取机会','人情与利益混在一起时，容易出现分配争议'],
+  官杀混杂:['对规则和紧急要求都较敏感，适应不同管理方式较快','多方要求不一致时，容易顾此失彼'],
+  食伤泄秀:['表达欲强，善于把积累转化为作品或成果','兴趣过多时，容易分散精力，影响完成度']
+};
+
+function verdict(label,point) {
+  return '<p><span class="subtle">'+label+'</span>　<b>'+point+'。</b></p>';
+}
+function profileReading(r) {
+  const month=r.branches[1];
+  const main=traitReadings[month.name];
+  const leading=r.patterns.find(m=>m.connected && m.monthly);
+  const visible=leading?.found.find(x=>x.depth<0) ||
+    r.sky.find(x=>x.name!==month.name && elementRoot(r,x).length) ||
+    r.sky.find(x=>x.name!==month.name) || r.sky[0];
+  const behavior=traitReadings[visible.name];
+  const strength=main.strength;
+  const risk=behavior.risk;
+  const basis='性格、思路和优势取月令'+month.name+'，行为与不足取'+topicStar(visible)+'。'+
+    (leading?'第 4 节详见'+ref(leading.name,neutralNames[leading.name]||leading.name)+'。':'');
+  return '<div class="reality">'+
+    verdict('性格特点',main.nature)+verdict('思维方式',main.mind)+verdict('行为表现',behavior.action)+
+    verdict('主要优势',strength)+verdict('潜在不足',risk)+
+    '<p class="subtle">'+basis+'</p></div>';
+}
+
+
 const neutralNames={枭神夺食:'偏印与食神相见',财破印:'财印相见',比劫夺财:'比劫与财相见',官杀混杂:'官杀同见'};
 
 function patternChecks(r,name,found) {
@@ -880,13 +999,16 @@ function patternChecks(r,name,found) {
   const unsupported=found.filter(x=>x.depth<0 && !elementRoot(r,x).length);
   if (unsupported.length) blocks.push(placesOf(unsupported)+'在地支无同五行根。');
   for (const f of new Set(found.map(x=>r.families[x.type]))) {
-    add(f.main.length && !f.unopposed.length,f.name+'的本气根都逢冲。');
+    if (f.main.length && !f.unopposed.length) {
+      const roots=f.main.map(branchName).join('、');
+      blocks.push(f.name+'的本气根在'+roots+'，逢冲后支持可能减弱。');
+    }
   }
   const weak=r.direction==='weak';
   const clear=name=>r.positions.some(x=>x.name===name && isCore(x));
   switch(name) {
     case '杀印相生': case '官印相生': case '伤官佩印':
-      add(money.grounded || money.main.length,'财星有根或居本气，需查财克印。');
+      add(money.grounded || money.main.length,'财星有根或居本气，财克印可能削弱印的作用。');
       help(study.grounded,'印在天干可见，地支有同类根。');
       if (name==='伤官佩印') {
         add(!weak,'尚未确立日主需要印来扶身。');
@@ -898,14 +1020,14 @@ function patternChecks(r,name,found) {
       add(clear('偏印'),'另见偏印，需看是否制食。');
       break;
     case '食神生财': case '伤官生财':
-      add(weak,'日主偏弱，食伤泄身、财星耗身，承受力还需核对。');
+      add(weak,'日主偏弱，食伤泄身、财星耗身，承受力有限时容易顾此失彼。');
       add(r.direction==='mixed','旺衰未定，能否任财仍有分歧。');
-      add(study.grounded,'印星有根，需查印对食伤的制约。');
+      add(study.grounded,'印星有根，印制食伤可能减弱生财的力量。');
       help(found[0].i===found[1].i,'食伤和财在同一柱。');
       break;
     case '财生官': case '财滋杀':
       add(weak,'财又生官杀，要看日主能否承受。');
-      help(study.grounded,'印星有根，可再核对能否化官杀生身。');
+      help(study.grounded,'印星有根，有化官杀生身的条件。');
       break;
     case '财官印相生':
       add(!duty.grounded,'官星这一环缺少明干与根气的接应。');
@@ -917,7 +1039,7 @@ function patternChecks(r,name,found) {
       break;
     case '枭神夺食':
       help(money.grounded,'财可制印，可能减轻食神所受的制约。');
-      add(!skill.grounded,'食神能否发挥作用尚未确定。');
+      add(!skill.grounded,'食伤缺少明干和根气的共同支持，单凭相克难定夺食。');
       break;
     case '财破印':
       help(duty.grounded,'官杀有根，可能在财印间通关。');
@@ -929,7 +1051,8 @@ function patternChecks(r,name,found) {
       break;
     case '官杀混杂':
       add(!found.every(x=>x.depth<0),'官杀未同时见于天干。');
-      help(r.joins.length,'另见天干五合，需查是否涉及官杀。');
+      help(found.some(x=>x.depth<0 && r.p.some(([g],i)=>i!==x.i && formsPair(stemPairs,x.g,g))),
+        '官杀中有天干参与五合，作用可能受牵制。');
       break;
     case '食伤泄秀':
       add(!peers.unopposed.length,'日主缺少未受冲的同类本气根。');
@@ -960,128 +1083,334 @@ function matchPatterns(r) {
       b.shown-a.shown||Number(b.monthly)-Number(a.monthly)||a.distance-b.distance);
     const best=options[0];
     const {blocks,rescues}=patternChecks(r,name,best.found);
-    const status=!best.connected?'pair':blocks.length||rescues.length||r.special?'review':'candidate';
-    result.push({name,...best,status,blocks,rescues});
+    result.push({name,...best,blocks,rescues});
   }
   return result.sort((a,b)=>Number(b.monthly)-Number(a.monthly)||b.shown-a.shown||a.distance-b.distance);
 }
 
 function patternLine(m) {
   const title=neutralNames[m.name]||m.name;
-  const label=m.status==='candidate'?'组合候选':'有条件待核';
-  const notes=m.blocks.join('')+m.rescues.join('');
-  return '<section class="combo"><div class="row"><strong>'+ref(m.name,title)+'</strong><small>'+label+
-    '</small></div><p>'+topicStars(m.found)+'。</p><p>'+patternMeaning[m.name]+'</p>'+
-    (notes?'<p class="checkReason">'+notes+'</p>':'')+
-    '<p class="subtle">'+detailNotes[m.name][0][1]+'</p></section>';
-}
-function pairingReason(m) {
-  if (m.secondary) return m.found.filter(x=>x.depth>0).map(x=>
-    x.name+'在'+branchName(x)+'中属'+depthNames[x.depth]).join('，')+'。';
-  if (!m.shown) return '相关字都藏于地支。';
-  return '相隔较远，需查中间有没有阻隔或接应。';
+  const [strength,risk]=combinationReadings[m.name];
+  const facts=[...m.rescues,...m.blocks].join('');
+  const placement=m.shown===m.found.length?'天干可见':m.monthly?'含月支本气':'天干与地支本气相见';
+  return '<section class="combo"><div class="row">'+ref(m.name,title)+'<small>'+placement+'</small></div>'+
+    '<p><strong>'+strength+'。</strong>'+risk+'。</p>'+
+    '<p class="subtle">'+topicStars(m.found)+'。'+facts+'</p></section>';
 }
 function patternReport(r) {
   const matches=r.patterns.filter(m=>m.connected);
   const extra=matches.slice(2);
-  const fold=extra.length?'<details class="patternGroup"><summary>其余需要核对的组合（'+extra.length+'）</summary>'+
+  const fold=extra.length?'<details class="patternGroup"><summary>展开其余 '+extra.length+' 组取象</summary>'+
     extra.map(patternLine).join('')+'</details>':'';
-  const thin=r.trade.filter(m=>!m.connected);
-  const clues=thin.length && !r.trade.some(m=>m.connected)?
-    '<p class="checkReason"><b>食伤与财的字面关系</b>　'+tradeEvidence(r)+'</p>':'';
-  return '<p class="subtle">本站先查天干与本气，优先展示涉及月令、同柱或相邻的关系。只在藏干中凑齐的字留在资料库核对。下列取象都须结合成立和制约条件。</p>'+
-    (matches.length?matches.slice(0,2).map(patternLine).join(''):'<p>目前缺少能把相关天干与本气接起来的组合，先保留原局中的字面关系。</p>')+
-    fold+clues+'<button type="button" class="link" id="jumpFromReport">对照资料库中的全部组合 →</button>';
+  const indirect=r.trade.length && !r.trade[0].connected;
+  const trade=indirect?'<p class="checkReason"><b>专业能力有变现空间，收入稳定性还要看客户和交付能力。</b>　'+tradeEvidence(r)+'</p>':'';
+  let lead=matches.slice(0,2).map(patternLine).join('');
+  if (!matches.length && !indirect) {
+    const x=r.sky.find(y=>elementRoot(r,y).length)||r.sky[0];
+    const trait=traitReadings[x.name];
+    lead='<p><b>'+trait.strength+'。</b>'+trait.risk+'。</p><p class="subtle">本盘未筛出天干与本气相接的组合，取'+topicStar(x)+'单看。</p>';
+  }
+  return lead+fold+trade+'<button type="button" class="link" id="jumpFromReport">对照资料库中的全部组合 →</button>';
+}
+
+const imbalances=[
+  {
+    effect:'比劫偏重时，容易坚持己见，合作中要防争权争利',
+    remedy:'宜用食伤引泄或官杀制比劫。把竞争心用在专业成果上，合作先分清权限。',aids:[1,3]
+  },
+  {
+    effect:'食伤泄身过多时，容易想法多、精力分散，后劲不足',
+    remedy:'印可生身制食伤，宜借助师长指导，集中精力完成重点任务。食神若兼制杀，制食过度也会削弱制杀的作用。',aids:[4]
+  },
+  {
+    effect:'财星耗身过多时，容易因求财或人情负担透支精力',
+    remedy:'比劫能帮身任财，印能生身。宜借助可靠同伴分担责任，给专业积累留出时间。财克印时尤其要兼顾学习。',aids:[0,4]
+  },
+  {
+    effect:'官杀克身过重时，容易紧张，承担超出权限的责任',
+    remedy:'印可化官杀生身，宜争取专业指导，明确职责。食神也能制杀，身弱时要兼顾泄身的消耗。',aids:[4,1]
+  },
+  {
+    effect:'印星过重时，容易顾虑多、依赖认可，行动偏慢',
+    remedy:'财可制印，宜用实际成果检验判断，减少重复准备。若日主仍需印来生扶，制印不宜过度。',aids:[2]
+  }
+];
+
+function balanceReport(r) {
+  if (r.special) {
+    const focus=r.direction==='strong'?'印比集中，宜防过度依赖熟悉的人和方法。':'克泄耗集中，宜防任务和承诺超过承受力。';
+    return '<p><b>'+focus+'</b></p><p>'+r.caveat+'特殊格局与普通扶抑的取法有别，暂不指定用神。</p>';
+  }
+  const sides=r.direction==='mixed'?[[0,4],[1,2,3]]:r.direction==='strong'?[[0,4]]:[[1,2,3]];
+  return sides.map(side=>{
+    const items=r.families.filter(f=>side.includes(f.type) && f.core.length);
+    items.sort((a,b)=>Number(b.type===r.season)-Number(a.type===r.season)||
+      Number(b.grounded)-Number(a.grounded)||b.main.length-a.main.length);
+    const chosen=r.direction==='mixed'?items.slice(0,1):items.filter(f=>f.grounded || f.main.length);
+    return chosen.map(f=>{
+      const {effect,remedy,aids}=imbalances[f.type];
+      const support=aids.map(t=>{
+        const h=r.families[t];
+        if (!h.all.length) return '原局未见'+h.name+'。';
+        const hit=h.roots.filter(x=>r.clashed.has(x.i));
+        return h.name+'见'+placesOf(h.all)+'。'+(hit.length?hit.map(branchName).join('、')+'逢冲。':'');
+      }).join('');
+      const condition=r.direction==='mixed'?(side.includes(0)?'若按身强看，':'若按身弱看，'):'';
+      return '<section class="balance"><h3>'+condition+effect+'。</h3><p>'+remedy+'</p>'+
+        '<p class="subtle">'+f.name+'见'+topicStars(f.core)+'。'+support+'</p></section>';
+    }).join('');
+  }).join('');
+}
+
+
+function pairingReason(m) {
+  if (m.secondary) return m.found.filter(x=>x.depth>0).map(x=>
+    x.name+'在'+branchName(x)+'中属'+depthNames[x.depth]).join('，')+'。';
+  if (!m.shown) return '相关字都藏于地支。';
+  return '两字相隔较远。';
 }
 
 function tradeEvidence(r) {
-  const m=r.trade.find(x=>x.connected)||r.trade[0];
-  if (!m) return '食伤与财星在原局中未能同时找到。';
+  const m=r.trade[0];
+  if (!m) return '原局未同时见到食伤和财星。';
   const [a,b]=m.found;
   const text=topicStar(a)+'生'+topicStar(b)+'。';
-  if (!m.connected) return text+pairingReason(m)+'这里只能确认五行相生，经营倾向待核。';
-  return text+(m.blocks.length?m.blocks.join(''):'还需看技能、需求与成本能否匹配。');
+  return text+(m.connected?m.blocks.join(''):pairingReason(m)+'这条联系较间接，只作取象。');
 }
 
-function balanceReport(r) {
-  const intro='<p class="subtle">“病”指妨碍某种作用的因素，“药”指缓解条件。以下逐项核对，不按柱位先后指定唯一病药。</p>';
-  if (r.special) return intro+'<p>'+r.caveat+'普通旺衰讲制衡，从势取法另有条件，暂缓取用。</p>';
-  if (r.direction==='mixed') return intro+'<p>当前旺衰待定。按偏弱假设，印比可以扶身。按偏强假设，同一份生扶可能反而偏重。先复核根气和合冲，再谈取用。</p><p>'+relationNotes(r)+'</p>';
-  const plans=[
-    ['比劫帮身','若同类力量过于集中，可看食伤能否引泄，或官杀能否制约比劫。',[1,3]],
-    ['食伤泄身','印能生身并制约食伤。若食伤正用来制杀，还要查制食是否会影响制杀。',[4]],
-    ['财星耗身','比劫可以帮身任财，印也能生身。财同时克印，需要看印能否保留支持。',[0,4]],
-    ['官杀克身','可查印能否承接官杀、转而生身。若用食神制杀，还要考虑食神泄身。',[4,1]],
-    ['印星生身','若印过重而限制食伤，可查财能否制印。若日主依赖印根，则需保留生扶。',[2]]
+// 顺序表示本页取象的支持与牵制情况，缺少线索和正反并见都列中间。
+const topicLevels=['较有利','看条件','需留意'];
+function topic(category,benefit,pressure,opinion,advice,basis) {
+  let rank=1;
+  if (benefit && !pressure) rank=0;
+  if (!benefit && pressure) rank=2;
+  return {category,rank,opinion,advice,basis};
+}
+function topicCard(item,index,topics) {
+  const {category,rank,opinion,advice,basis}=item;
+  const heading=index===0||topics[index-1].rank!==rank?'<p class="reality">'+topicLevels[rank]+'</p>':'';
+  return heading+'<section class="lifeTopic" data-level="'+rank+'"><h3><span>'+category+'</span>'+opinion+'。</h3>'+
+    '<p>'+advice+'</p><p class="basis">'+basis+'</p></section>';
+}
+function familyEvidence(f) {
+  if (!f.all.length) return '原局未见'+f.name+'。';
+  return topicStars(f.core.length?f.core:f.all)+(f.core.length?'。':'，仅见于中余气。');
+}
+function allRootsClash(r,f) {
+  return f.roots.length>0 && f.roots.every(x=>r.clashed.has(x.i));
+}
+function educationTopic(r) {
+  const [,skill,,,study]=r.families;
+  const guided=study.core.length>0;
+  const output=skill.core.length>0;
+  const inquiry=study.core.some(x=>x.name==='偏印')||skill.core.some(x=>x.name==='伤官');
+  const restricted=allRootsClash(r,study);
+  const aligned=guided && (study.grounded || study.main.length || output);
+  const pressure=restricted || r.patterns.some(m=>m.connected && m.name==='财破印' && !m.rescues.length);
+  let opinion,advice;
+  if (guided && output) {
+    opinion=inquiry?'较适合研究型深造，优势在独立分析和论证':'较适合专业深造，学以致用更能发挥优势';
+    advice=inquiry?'宜选允许自主选题、重视论证的方向。要控制研究范围，避免反复推敲影响进度。':
+      '宜选课程与实践联系紧密的方向，重视写作、答辩和作品积累。';
+  } else if (guided) {
+    opinion='适合系统学习，有师长指导时更容易发挥';
+    advice='偏重吸收知识，宜加强独立选题、表达和实践能力。';
+  } else if (output) {
+    opinion='更适合实践型学习，纯理论深造要看自学基础';
+    advice='宜选重视动手能力、作品和实际成果的方向，主动补足理论基础。';
+  } else {
+    opinion='深造方向宜结合已有成绩和学习基础判断';
+    advice='印星、食伤在明干和本气中的线索较少，宜先明确目标专业对研究和实践的要求。';
+  }
+  if (restricted) advice+='印根逢冲，尤其要培养脱离指导后独立推进的能力。';
+  if (pressure && !restricted) advice+='财印相克时，要防短期收入挤占学习时间。';
+  const basis=familyEvidence(study)+familyEvidence(skill)+(restricted?'印根逢冲。':'')+
+    (pressure&&!restricted?'财印相见，财能克印。':'');
+  return topic('学业与深造',aligned,pressure,opinion,advice,basis);
+}
+
+const jobReadings={
+  杀印相生:['适合专业门槛高、有培训支持的岗位','能在压力下学习。长期缺乏指导、只加责任的环境容易消耗精力。'],
+  官印相生:['较适合职责明确、重视专业资历的岗位','适合循序积累经验，向专业管理、审核或培训方向发展。'],
+  食神制杀:['较适合靠技术和临场判断解决问题的岗位','技术攻关、质量控制和现场协调有发挥空间，宜留足准备时间。'],
+  伤官佩印:['较适合研究、分析和方案改进类工作','独立见解与专业积累可以相互支持。缺少自主空间、只要求照办的岗位较难发挥。'],
+  伤官见官:['更适合有自主空间的专业岗，过度僵化的管理容易引起摩擦','宜把不同意见落实到事实和改进办法上，少与上级直接争执。'],
+  官杀混杂:['更适合汇报关系清楚的岗位，多头管理容易带来压力','宜优先明确最终决策人和考核标准，避免承担互相冲突的职责。']
+};
+const employmentBySeason=[
+  ['适合分工清楚、能独立负责的工作','善用同辈协作，避免反复争夺决定权。'],
+  ['适合以技术、表达或创作为主的工作','宜让成果直接体现能力，注意交付节奏。'],
+  ['适合业务协调、运营和资源管理','重视实际回报和执行效率，宜把权责与收益讲清。'],
+  ['适合目标明确、权责清楚的岗位','行动和责任意识有发挥空间，要注意连续考核带来的压力。'],
+  ['适合重视专业积累、研究或带教的工作','擅长吸收整理知识，宜加强独立决策和实际交付。']
+];
+function workTopic(r) {
+  const duty=r.families[3];
+  const route=r.patterns.find(m=>m.connected && jobReadings[m.name]);
+  const [opinion,advice]=route?jobReadings[route.name]:employmentBySeason[r.season];
+  const conflict=r.patterns.find(m=>m.connected && ['官杀混杂','伤官见官'].includes(m.name) && !m.rescues.length);
+  const pressure=r.direction==='weak' && duty.grounded;
+  const helps=route && !['官杀混杂','伤官见官'].includes(route.name);
+  const benefit=route?helps:r.families[r.season].grounded;
+  const basis=route?topicStars(route.found)+'。'+route.blocks.join(''):'月令'+topicStar(r.branches[1])+'。';
+  const fit=route?.name==='伤官佩印' && allRootsClash(r,r.families[4])?
+    '印根逢冲，选择岗位时尤其要了解能否获得持续的专业指导。':'';
+  const caution=pressure?'身偏弱又有官杀通根，宜争取足够的人手和权限。':'';
+  return topic('就业与事业',benefit,pressure||conflict,opinion,advice+fit+caution,
+    basis+(conflict && conflict!==route?topicStars(conflict.found)+'，职责与自主性容易冲突。':'')+
+    (pressure?familyEvidence(duty):''));
+}
+function businessTopic(r) {
+  const [peers,skill,money]=r.families;
+  const trade=r.trade[0];
+  const connected=trade?.connected;
+  const weak=r.direction==='weak' && (money.main.length || money.grounded);
+  const split=r.patterns.some(m=>m.name==='比劫夺财' && m.connected && !m.rescues.length);
+  let opinion,advice;
+  if (connected) {
+    opinion=trade.name==='食神生财'?'较适合靠专业技能和长期客户经营':'较适合靠创新、专业改进和差异化服务经营';
+    advice='宜优先做自己熟悉、能控制交付质量的业务。';
+  } else if (trade) {
+    opinion='更适合先验证付费需求，再考虑独立经营';
+    advice='食伤与财的联系较间接，技术能力能否变成收入，主要看客户需求和持续交付能力。';
+  } else if (money.core.length) {
+    opinion='可发挥资源协调能力，独立经营还需稳定的产品或服务';
+    advice='宜先明确获客、交付和售后分别由谁承担。';
+  } else {
+    opinion='自主创业的优势不明显，宜先积累专业和客户基础';
+    advice='现有取象对经营方向的支持有限，实际选择还要看需求和可承担的成本。';
+  }
+  if (weak) advice+='身偏弱又见财星有根，尤其不宜同时承接过多业务。';
+  if (split) advice+='合伙宜先讲清出资、分账和退出条件。';
+  if (allRootsClash(r,money)) advice+='财根逢冲，宜给回款和成本变动留余地。';
+  const basis=tradeEvidence(r)+(trade?'':familyEvidence(skill)+familyEvidence(money))+
+    (split?familyEvidence(peers):'')+(weak && trade && !connected?familyEvidence(money):'');
+  const pressure=weak||split||allRootsClash(r,money)||(connected && trade.blocks.length>0);
+  return topic('从商与创业',connected,pressure,opinion,advice,basis);
+}
+
+
+function tiesAt(r,i) {
+  const links=r.links.filter(x=>x.a.i===i||x.b.i===i);
+  const other=x=>x.a.i===i?x.b:x.a;
+  const has=kind=>links.find(x=>x.kinds.includes(kind));
+  const clash=has('相冲');
+  const friction=has('相害')||has('相破');
+  const union=has('六合');
+  const evidence=links.map(x=>branchName(r.branches[i])+'与'+branchName(other(x))+x.kinds.join('、')+'。').join('');
+  return {clash,friction,union,other,evidence};
+}
+
+function partnerTopic(r) {
+  const day=r.branches[2],male=state.gender===1;
+  const partners=r.families[male?2:3];
+  const {clash,friction,union,other,evidence}=tiesAt(r,2);
+  const basis='夫妻宫'+color(day.z)+'本气为'+day.name+'。'+evidence+
+    (male?'按传统男命取财星。':'按传统女命取官杀。')+familyEvidence(partners);
+  let opinion=[
+    '适合彼此独立、平等商量的伴侣关系',
+    '适合重视交流、愿意回应彼此感受的伴侣',
+    '适合生活目标接近、共同承担日常责任的伴侣',
+    '适合承诺清楚、能稳定履约的伴侣',
+    '重视理解和照顾，适合能给彼此安全感的伴侣'
+  ][day.type];
+  let advice=[
+    '遇到分歧要给彼此保留决定空间，避免争强。',
+    '表达关心时宜先倾听，减少直接批评。',
+    '宜提前谈清共同开支和家务分配，也要主动表达感受。',
+    '对彼此的要求宜具体，避免把责任感变成控制。',
+    '宜分清关心与代替对方作决定的边界。'
+  ][day.type];
+  if (clash) {
+    opinion={
+      0:'伴侣与长辈的期待容易冲突，宜先明确小家庭的边界',
+      1:'父母意见容易影响婚恋决定，适合能共同做主的伴侣',
+      3:'长期规划容易挤占陪伴，适合生活节奏相近的伴侣'
+    }[other(clash).i];
+  }
+  if (union) advice+='夫妻宫逢合，重视关系中的配合，也要把自己的需求说清楚。';
+  if (friction) advice+='容易因小事积累不满，承诺有变宜及时沟通。';
+  // 排序关注当事人需要处理的直接冲突，六合的配合作用仍写在正文中。
+  return topic('婚恋与伴侣',union && !clash,clash||friction,opinion,advice,basis);
+}
+
+function householdTopic(r) {
+  const {clash,friction,union,other,evidence}=tiesAt(r,1);
+  const themes=[
+    '家中各有主见，适合分工后各自负责',
+    '对家人说话容易过直，宜先听完对方的想法',
+    '重视实际付出，家庭开支宜共同商量',
+    '重视家庭责任，宜避免把规矩变成压力',
+    '重视长辈的支持，宜逐步建立自主权'
   ];
-  const side=r.direction==='strong'?[0,4]:[1,2,3];
-  const items=side.map(t=>r.families[t]).filter(f=>f.grounded || f.type===r.season || f.main.length);
-  if (!items.length) return intro+'<p>没有找到同时具备位置或根气支持的主要制约，暂不指定病药。</p>';
-  const cards=items.map(f=>{
-    const [label,mechanism,aids]=plans[f.type];
-    const fact=f.type===r.season?'月支本气在此。':f.grounded?'天干与地支有同五行接应。':'地支本气可见，作用还需核对。';
-    const support=aids.map(t=>{
-      const h=r.families[t],hit=h.roots.filter(x=>r.clashed.has(x.i));
-      if (!h.all.length) return '未见'+h.name+'。';
-      return h.name+'见'+topicStars(h.all)+'。'+(hit.length?hit.map(branchName).join('、')+'逢冲，需复核根气。':
-        !h.visible.length?'仅在地支中见。':!h.roots.length?'地支未见同类根。':'');
-    }).join('');
-    return '<section class="balance"><h3>'+label+' · 待核</h3><p>'+topicStars(f.core)+'。'+fact+
-      '</p><p><b>调和条件</b>　'+mechanism+'</p><p><b>原局核对</b>　'+support+'</p></section>';
-  });
-  return intro+cards.join('')+(cards.length>1?'<p>以上是并列的观察角度。仍要比较月令、根气和制化，才能确定哪一处影响更大。</p>':'');
+  let opinion=themes[r.season];
+  if (clash) {
+    opinion={
+      0:'两代人对家庭规矩容易有分歧，宜减少居中传话',
+      2:'家人参与婚恋决定较多时，容易出现立场分歧',
+      3:'个人发展与家庭责任容易争用时间，宜提前分工'
+    }[other(clash).i];
+  } else if (union) {
+    opinion={
+      0:'家人之间较容易形成共识，也要给不同意见留空间',
+      2:'家庭与伴侣较容易相互支持，重要决定宜由双方商定',
+      3:'个人发展较易得到家庭配合，宜说清双方期待'
+    }[other(union).i];
+  }
+  const advice=clash||union?themes[r.season]+'。':'家庭大事宜先听取各方意见，再明确谁负责、谁做决定。';
+  return topic('家人关系',union && !clash,clash||friction,opinion,
+    advice+(friction?'对家人的付出和承诺容易理解不一，宜避免替彼此作主。':''),
+    '月柱'+pair(r.p[1])+'，本气为'+r.branches[1].name+'。'+evidence);
+}
+
+function parentsTopic(r) {
+  const mother=r.families[4].all.filter(x=>x.name==='正印');
+  const father=r.families[2].all.filter(x=>x.name==='偏财');
+  const early=xs=>xs.some(x=>x.i<2 && isCore(x));
+  const ties=r.links.filter(x=>x.a.i===0 && x.b.i===1);
+  const union=ties.some(x=>x.kinds.includes('六合'));
+  const pressure=ties.some(x=>x.kinds.some(k=>k!=='六合'));
+  const disputed=mother.length>0 && allRootsClash(r,r.families[4]);
+  const opinion=pressure?'与父母沟通时容易有代际分歧，重要决定宜自己把关':
+    disputed?'容易在接受关心和坚持己见之间为难，宜明确自己的决定':
+    early(mother)&&early(father)?'较容易借助父母的经验和资源，宜主动沟通需求':
+    early(mother)?'更容易接受长辈的经验指导，宜保留自主判断':
+    early(father)?'家人的实际协助较值得借力，具体安排宜提前商量':
+    '与父母相处宜主动表达需求，少靠猜测判断亲疏';
+  const maternal=early(mother)?'较重视她的意见，宜听取建议后自己作决定。':
+    mother.length?'宜主动谈想法，让对方知道你希望得到哪种支持。':'宜直接说明需要倾听还是需要建议。';
+  const paternal=early(father)?'可多交流现实规划，主动争取经验和资源上的支持。':
+    father.length?'宜重视行动上的帮助，也要增加情感交流。':'宜把自己的打算、顾虑和需要的帮助说清。';
+  const fact=(name,xs)=>xs.length?name+'见'+placesOf(xs)+'。':'原局未见'+name+'，相关建议按一般相处原则给出。';
+  const basis='传统六亲以正印取母亲，偏财取父亲。'+fact('正印',mother)+fact('偏财',father)+
+    ties.map(x=>branchName(x.a)+'与'+branchName(x.b)+x.kinds.join('、')+'。').join('')+
+    (disputed?'印根逢冲。':'');
+  return topic('与父母相处',union||early(mother)||early(father),pressure||disputed,opinion,
+    '与母亲或照顾者相处，'+maternal+'<br>与父亲或长辈相处，'+paternal,basis);
+}
+function peersTopic(r) {
+  const peers=r.families[0];
+  const mutual=peers.grounded && !allRootsClash(r,peers);
+  const split=r.patterns.some(m=>m.name==='比劫夺财' && m.connected && !m.rescues.length);
+  const clash=allRootsClash(r,peers);
+  const opinion=split?'同辈之间容易因利益分配起分歧，钱和人情宜分清':
+    clash?'手足互助宜把责任说清，避免临时变动引起埋怨':
+    mutual?'适合与手足、同辈分工协作，能互相分担压力':
+    '手足相处宜主动说明需求，分工要兼顾各自负担';
+  const advice=peers.core.some(x=>x.name==='劫财')?'重义气也要量力而行，避免替同辈包揽责任。':
+    '分担家事时，宜把出钱、花时间和实际照护都算进去。';
+  return topic('手足与同辈',mutual,split||clash,opinion,advice,
+    '以比肩、劫财取同辈。'+familyEvidence(peers)+(split?'比劫与财同见。':'')+(clash?'比劫根逢冲。':''));
 }
 
 function directionReading(r) {
-  const [,skill,money,duty,study]=r.families;
-  const present=(...fs)=>fs.map(f=>f.all.length?f.name+'见'+topicStars(f.core.length?f.core:[f.first])+
-    (f.core.length?'。':'，只在中余气中见。'):'原局未见'+f.name+'。').join('');
-  const topics=[];
-  function add(name,title,evidence,meaning,check) {
-    topics.push('<section class="lifeTopic"><h3><span>'+name+'</span>'+title+'</h3>'+
-      '<p class="basis"><b>盘面</b>　'+evidence+'</p><p><b>传统取象</b>　'+meaning+
-      '</p><p class="reality"><b>现实核对</b>　'+check+'</p></section>');
-  }
-  const studyWithSkill=study.core.length && skill.core.length;
-  const dutyWithStudy=r.patterns.find(x=>x.connected && ['官印相生','杀印相生'].includes(x.name));
-  const studyNote=study.roots.some(x=>r.clashed.has(x.i))?'印根逢冲，不能把印的数量直接当作学习优势。':'';
-  add('学业与深造',studyWithSkill?'印与食伤同见，分看学习与成果':study.core.length?'从印星看学习条件':'学业方向仍需现实资料',
-    present(study,skill)+studyNote,
-    studyWithSkill?'印可借指学习条件，食伤可借指表达和作品。两者同见，可以对照从吸收知识到独立完成课题的过程。':
-      study.core.length?'印常联系师承、学习和资历。能否独立完成研究还需另看。':'单凭印星的有无或藏露，难以区分深造与就业。',
-    '比较读研和就业时，哪条路更符合你的实际成绩、独立项目经历、兴趣和培养成本？');
-  add('就业与事业',dutyWithStudy?'官杀与印的关系值得核对':duty.core.length?'从官杀看职责与考核':'岗位类型待核',
-    dutyWithStudy?topicStars(dutyWithStudy.found)+'。'+dutyWithStudy.blocks.join(''):present(duty,skill),
-    dutyWithStudy?'官杀可联系岗位要求，印可联系学习和资格。传统上会看责任是否有相应的训练支持。':
-      '官杀可借指规范和责任，食伤可借指专业成果。具体行业、单位性质和晋升情况都需要另外了解。',
-    '目标岗位更看重资格、作品还是项目经验？手里的证据能满足哪几条要求？');
-  const linked=r.trade.find(x=>x.connected);
-  add('从商与创业',linked?'可查'+linked.name+'，经营条件另看':r.trade.length?'有生财关系，经营倾向待核':'从商依据有限',
-    tradeEvidence(r)+(r.trade.length?'':present(skill,money)),
-    linked?'食伤可借指提供的产品或服务，财星可借指交换所得。相生只描述两者的关系，无法据此推算经营收入。':
-      '考察食伤和财星时，要把五行关系与实际获客能力分开。单独创业、合伙或受雇都需要经营资料来比较。',
-    '是否有持续付费的客户？把制作、维护、回款周期和固定支出算在一起，业务还能持续多久？');
-  const day=r.branches[2],male=state.gender===1;
-  const partners=male?money:duty;
-  const ordered=[...partners.all].sort((a,b)=>Number(b.name===(male?'正财':'正官'))-Number(a.name===(male?'正财':'正官')));
-  const links=r.links.filter(x=>x.a.i===2||x.b.i===2).map(x=>'与'+branchName(x.a.i===2?x.b:x.a)+x.kinds.join('、'));
-  const basis=(male?'男命按传统取法先查正财，兼看偏财。':'女命按传统取法先查正官，兼看七杀。')+
-    (ordered.length?topicStars(ordered)+'。':'原局未见对应配偶星。')+
-    '日支'+color(day.z)+'为'+ref('宫位','夫妻宫')+'，本气为'+color(day.g)+'（'+ref(day.name)+'）'+
-    (links.length?'，'+links.join('，'):'')+'。';
-  add('婚恋与家庭','分看夫妻宫与配偶星',basis,
-    '日支是宫位，配偶星是十神关系。'+(links.length?'这里的合冲害破用于标记位置之间的联系，不能据此推断婚期、分合或伴侣性格。':'配偶星的藏露和数量无法确定婚姻质量。'),
-    '双方对居住地、工作变动、家庭收支和照护分工有哪些已经谈妥的安排？');
-  return '<section class="directions"><p class="subtle">这些问题把传统取象与现实经历放在一起核对。本站没有个人经历数据，不据此排列人生选择的优先级。</p>'+topics.join('')+'</section>';
+  const topics=[educationTopic(r),workTopic(r),businessTopic(r),partnerTopic(r),
+    householdTopic(r),parentsTopic(r),peersTopic(r)];
+  topics.sort((a,b)=>a.rank-b.rank);
+  return '<section class="directions"><p class="subtle">按较有利、看条件、需留意排列。事业看岗位匹配与职责压力，婚恋和家庭优先提示日支、月支所受的冲。</p>'+
+    topics.map(topicCard).join('')+'</section>';
 }
-function branchForces(r) {
-  return '<p class="subtle">再按生、扶、克、泄、耗查四支藏干。</p>'+
-    '<div class="forceRows">'+[4,0,3,1,2].map(type=>{
-      const xs=r.positions.filter(x=>x.depth>=0 && x.type===type);
-      return '<div><b>'+['比劫帮身','食伤泄身','财星耗身','官杀克身','印星生身'][type]+'</b><span>'+
-        (xs.length?xs.map(x=>showPlace(x)+'（'+x.name+'·'+['本气','中气','余气'][x.depth]+'）').join('、'):'四支未见')+'</span></div>';
-    }).join('')+'</div>';
-}
+
 
 function yearPillar(year) {
   return U.JIA_ZI[(year-4)%60];
@@ -1189,7 +1518,61 @@ function branchLinks(a,b) {
   if (formsPair(breakPairs,a,b)) links.push('相破');
   return links;
 }
-function transitPillar(gz,label,r) {
+const decadeAdvice={
+  正印:'这步运宜借助师长和专业平台深造，注意培养独立判断，避免长期依赖他人安排。',
+  偏印:'这步运宜集中钻研一项专长，注意把研究转化为成果，避免频繁换方向。',
+  比肩:'这步运宜增强独立承担的能力，与同辈合作要明确长期分工和决策权。',
+  劫财:'这步运要留意人情负担和利益分配，长期合作宜事先谈妥权责。',
+  食神:'这步运宜沉淀专业技能，保持稳定的创作和交付节奏，避免只求舒适而放松积累。',
+  伤官:'这步运适合发挥表达和改进能力，尤其要注意与上级的沟通方式和职业口碑。',
+  正财:'这步运宜重视稳定收入和长期收支平衡，避免固定负担增长过快。',
+  偏财:'这步运宜经营长期合作关系，注意筛选机会，避免同时铺开太多业务。',
+  正官:'这步运宜积累职业信誉和管理经验，承担新职责前先厘清权限。',
+  七杀:'这步运宜提高专业能力和应变能力，长期处于竞争压力下要主动争取支持。'
+};
+const annualAdvice={
+  正印:'本年宜主动争取师长和贵人的建议，注意进修、资格申请和材料提交的期限。',
+  偏印:'本年要防反复改方向影响进度，宜优先完成手头的研究和学习任务。',
+  比肩:'本年要留意同辈竞争，提前讲清共同任务的分工、署名和成果归属。',
+  劫财:'本年要留意共同开支和人情支出，合伙前先商定分账和退出条件。',
+  食神:'本年宜集中精力完成作品，给交付和收尾留足时间。',
+  伤官:'本年要留意言语和公开表达，提出异议前先确认事实与权限。',
+  正财:'本年要留意日常支出、回款时间和履约成本，避免额外承诺挤占固定开支。',
+  偏财:'本年要留意临时合作的兑现条件，先确认对方能交付什么，再安排时间和资源。',
+  正官:'本年要注意正式考核、手续和职责变化，提前确认验收要求。',
+  七杀:'本年要留意突发任务和期限冲突，优先处理后果较重的事项。'
+};
+function periodImpact(r,gz,isDecade) {
+  const [g,z]=gz;
+  const text=(isDecade?decadeAdvice:annualAdvice)[god(g)];
+  const siteTips=isDecade?
+    ['长辈照护与家庭责任宜提早分工','宜协调职业方向与父母的期望','长期发展方向宜和伴侣共同商量','宜给进修、子女照护和长期规划留出余地']:
+    ['家中长辈的安排有变时宜及时沟通','宜协调工作、学业与家事的时间','要留意伴侣之间的时间分配和承诺','要给长期任务留出调整和收尾时间'];
+  const contacts=r.branches.map(x=>({x,kinds:branchLinks(z,x.z)}));
+  const clashes=contacts.filter(item=>item.kinds.includes('相冲')).map(item=>item.x);
+  const notes=clashes.map(x=>branchName(x)+'逢冲，'+siteTips[x.i]+'。');
+  if (!clashes.length) {
+    const friction=contacts.find(({kinds})=>kinds.includes('相害')||kinds.includes('相破'));
+    const join=contacts.find(({kinds})=>kinds.includes('六合'));
+    const focus=friction||join;
+    if (focus) {
+      const {x,kinds}=focus;
+      const areas=['长辈与家事安排','学业、工作与家人意见','伴侣沟通与共同计划','长远规划与任务交付'];
+      const tip=friction?'要防约定反复，变动宜尽早说明。':'宜听取相关方意见，重要承诺要留余地。';
+      notes.push('与'+branchName(x)+kinds.join('、')+'，涉及'+areas[x.i]+'时，'+tip);
+    }
+    const type=index(r.dm,hide(z)[0]);
+    if (r.direction==='weak' && [1,2,3].includes(type)) {
+      notes.push(['','食伤泄身，宜控制交付强度。','财星耗身，宜量力安排业务和开支。','官杀克身，宜避免独自承担多方压力。'][type]);
+    } else if (r.direction==='strong' && (type===0||type===4)) {
+      notes.push(type===0?'比劫帮身，宜防过于坚持己见。':'印星生身，宜减少重复准备，及时行动。');
+    }
+  }
+  return '<p class="reality"><b>'+text+'</b>'+notes.join('')+'</p>';
+}
+
+
+function transitPillar(gz,label,r,isDecade) {
   const [g,z]=gz,main=hide(z)[0];
   const ties=[],added=[];
   for (const [i,[a,b]] of r.p.entries()) {
@@ -1199,10 +1582,11 @@ function transitPillar(gz,label,r) {
     if (hide(b).includes(g)) added.push(titles[i][0]+'支'+color(b));
   }
   const note=ties.length?ties.join('。')+'。':'与原局未见同支、五合或所查合冲害破。';
-  return '<article class="transitLine"><h4>'+label+' '+pair(gz)+'</h4><p>天干'+color(g)+'为'+ref(god(g))+
+  return '<article class="transitLine"><h4>'+label+' '+pair(gz)+'</h4>'+periodImpact(r,gz,isDecade)+'<p>天干'+color(g)+'为'+ref(god(g))+
     '，地支'+color(z)+'本气'+color(main)+'为'+ref(god(main))+'。'+
     (added.length?'原局'+added.join('、')+'也藏'+color(g)+'。':'')+'</p><p>'+note+'</p></article>';
 }
+
 function transitAdvice(c,r) {
   const [g,z]=c.annual;
   const lines=[];
@@ -1229,25 +1613,19 @@ function transitAdvice(c,r) {
   }
   const annualType=index(r.dm,g);
   const same=r.families[annualType].core;
-  const check=[
-    '有共同项目时，可核对同伴之间的权责、分工和成果归属。',
-    '有作品、考试或交付计划时，可核对投入时间与验收要求。',
-    '有交易或共同开支时，可核对约定的范围、结算日期与实际负担。',
-    '遇到考核或职责调整时，可核对要求、期限与可调用的支持。',
-    '有进修或资格申请计划时，可核对准备条件与工作安排。'
-  ][annualType];
+
   lines.push('流年干'+color(g)+'为'+god(g)+'，对日主有'+effects[annualType]+'的关系。'+
     (same.length?'原局在'+placesOf(same)+'也见'+familyNames[annualType]+'。':'')+
     (wu(hide(z)[0])===wu(r.dm)?'流年地支本气与日主同类，原局根数仍单独计算。':''));
   return '<div class="yearAdvice"><b>'+c.year+' 年 · 与原局对照</b>'+
-    lines.map(x=>'<p>'+x+'</p>').join('')+'<p class="reality"><b>现实核对示例</b>　'+check+'</p></div>';
+    lines.map(x=>'<p>'+x+'</p>').join('')+'</div>';
 }
 function transitReading(r) {
   const c=transitChoice();
   return '<div id="transitReading">'+transitControls(c)+yearInterval(c)+
-    (c.decade?transitPillar(c.decade,c.dy?'大运':'手选大运',r):'')+
-    transitPillar(c.annual,c.year+' 流年',r)+transitAdvice(c,r)+
-    '<p class="subtle">岁运关系按所选时段展示。核对示例按十神类别提供，无法据此预测具体事件。</p></div>';
+    (c.decade?transitPillar(c.decade,c.dy?'大运注意事项 ·':'手选大运注意事项 ·',r,true):'')+
+    transitPillar(c.annual,c.year+' 流年注意事项 ·',r,false)+transitAdvice(c,r)+
+    '</div>';
 }
 
 function refreshTransit(control) {
@@ -1274,20 +1652,23 @@ function analysisReport(){
  const transfer=monthShown.length?'本气'+base+'又透在'+monthShown.map(x=>x.loc).join('、')+'，月支给它提供了本气根。':dm===base?'月支本气与日干相同，日主直接通根于月令。':'月支本气'+base+'没有透到天干，需把它与明透的十神分开看。';
  const rootsText=root.length?root.map(x=>showPlace(x)+'（'+['本气','中气','余气'][x.depth]+'）').join('、')+'，按同五行查根，共有 '+root.length+' 处。':'四个地支都没有藏'+w+'，按同五行查根，日主无根。';
  const help=r.resources.length?'印星见于'+placesOf(r.resources)+'，可以从'+wu(r.resources[0].g)+'生'+w+'来理解。':'天干和藏干中都没有印星。';
- const stemLine=sky.map(x=>'<div class="stemLine"><span>'+showPlace(x)+'</span><span>'+ref(x.name)+' · '+effects[x.type]+'</span><span>'+rootDescription(r,x)+'</span></div>').join(''); const sub=(i,title)=>'<h2 id="chapter'+i+'" tabindex="-1" class="readTitle"><span>0'+i+'</span>'+title+'</h2>';
+ const stemLine=sky.map(x=>'<div class="stemLine"><span>'+showPlace(x)+'</span><span>'+
+   ref(x.name)+' · '+effects[x.type]+'</span><span>'+rootDescription(r,x)+'</span></div>').join('');
+ const sub=(i,title)=>'<h2 id="chapter'+i+'" tabindex="-1" class="readTitle"><span>0'+i+'</span>'+title+'</h2>';
  const shortcuts=['全局','月令','生克','组合','病药','事务','岁运'].map((title,i)=>
    '<button type="button" data-chapter="'+(i+1)+'">'+title+'</button>').join('');
  const key=r.main.length?'本气根 '+r.main.length+' 处':root.length?'根在中气或余气':'地支无同类根';
  return '<article class="analysis"><div class="chapterNav">'+shortcuts+'</div>'+
- sub(1,'整体命局与成因')+'<div class="overview"><div class="row"><small>'+(state.example?'教学示例':'本次排盘')+' · '+p.join('　')+'</small><span class="badge">'+r.axis+'</span></div>'+shapeOfChart(r)+'<p class="verdictWhy">'+r.trigger+'</p><p class="counter"><b>还要看</b>　'+r.caveat+'</p>'+(r.hinge?'<p class="turning">'+r.hinge+'</p>':'')+'<div class="readFacts"><span>'+month+'月 · '+god(base)+'</span><span>'+key+'</span><span>天干见印比 '+r.support.length+' 处</span></div><details class="decision"><summary>为什么这样判？</summary><p>'+r.trace+'</p><p>本站先以月支本气分辨生扶或克泄耗，再查同类本气根、印比和克泄耗各自能否通根。受冲的本气根保留在表中，单独标作有争议。同一地支被多干共用时只记一处。若关键证据冲突，或三合三会的方向与月令有分歧，保留待定。这里只作定性初判，未给合化、距离和藏干分日司令赋权。</p></details></div>'+
- sub(2,'月令和根气')+'<p>'+color(month)+'月从'+gates[ix]+'交节起，到'+gates[(ix+1)%12]+'交节前。月支本气为'+color(base)+b+'，对日主是'+ref(god(base))+'。'+transfer+'</p><p>'+rootsText+help+'</p><p>'+relationNotes(r)+' <button class="link" data-tab="2">查看合冲</button></p>'+
+ sub(1,'整体命局与成因')+'<p class="subtle">以下为传统命理取象，结合自身经历对照。</p>'+'<div class="overview"><div class="row"><small>'+(state.example?'教学示例':'本次排盘')+' · '+p.join('　')+'</small><span class="badge">'+r.axis+'</span></div>'+shapeOfChart(r)+'<p class="verdictWhy">'+r.trigger+'</p><p class="counter"><b>还要看</b>　'+r.caveat+'</p>'+(r.hinge?'<p class="turning">'+r.hinge+'</p>':'')+'<div class="readFacts"><span>'+month+'月 · '+god(base)+'</span><span>'+key+'</span><span>天干见印比 '+r.support.length+' 处</span></div><details class="decision"><summary>为什么这样判？</summary><p>'+r.trace+'</p><p>本站先以月支本气分辨生扶或克泄耗，再查同类本气根、印比和克泄耗各自能否通根。受冲的本气根保留在表中，单独标作有争议。同一地支被多干共用时只记一处。若关键证据冲突，或三合三会的方向与月令有分歧，保留待定。这里只作定性初判，未给合化、距离和藏干分日司令赋权。</p></details></div>'+
+ sub(2,'月令、根气与合冲影响')+'<p>'+color(month)+'月从'+gates[ix]+'交节起，到'+gates[(ix+1)%12]+'交节前。月支本气为'+color(base)+b+'，对日主是'+ref(god(base))+'。'+transfer+'</p><p>'+rootsText+help+
+   '</p>'+relationNotes(r)+'<button class="link" data-tab="2">查看合冲</button>'+
  sub(3,'哪些字在生扶，哪些字在克泄耗')+'<div class="stemLines">'+stemLine+'</div><p>'+(r.support.length?'生扶一侧有'+placesOf(r.support)+'。':'年、月、时三干都在克泄耗一侧。')+(r.other.length&&r.support.length?'克泄耗一侧有'+placesOf(r.other)+'。':'')+'地支藏干与天干同字才称该字透出，查根按同五行。</p>'+
  branchForces(r)+
- sub(4,'十神组合与影响条件')+patternReport(r)+
+ sub(4,'十神组合与生活显化')+patternReport(r)+
  sub(5,'命局的病与药')+balanceReport(r)+
- sub(6,'学业、事业、从商与婚恋')+directionReading(r)+
+ sub(6,'学业、事业、从商、婚恋与家人')+directionReading(r)+
  sub(7,'大运流年与注意事项')+transitReading(r)+
- '<p class="note">本页采用传统子平法的简化读法，原局与岁运分开对照。供传统文化学习，不自动推定合化、从格或吉凶。</p><div class="hint"><button data-tab="0">← 回到四柱</button><button data-guide="2">十神速查</button><button data-tab="3">查看大运流年 →</button></div></article>'
+ '<p class="note">本页按传统命理作简化解读。性格、适合方向与相处建议属于取象，具体选择应结合实际能力和经历。</p><div class="hint"><button data-tab="0">← 回到四柱</button><button data-guide="2">十神速查</button><button data-tab="3">查看大运流年 →</button></div></article>'
 }
 
 
