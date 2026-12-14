@@ -20,17 +20,23 @@ layout: page
     <details class="column-card" data-column-card>
       <summary class="column-card-heading">
         <span class="column-number" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
-        <div class="column-copy"><h2>{{ category_name | escape }}</h2><p>{{ site.data.category_descriptions[category_name] | default: '一些值得留下的经历与想法，慢慢记录，也慢慢回望。' | escape }}</p><span class="column-count">{{ category_posts.size }} 篇文章</span></div>
+        <div class="column-copy"><h2>{{ category_name | escape }}</h2><p>{{ site.data.category_descriptions[category_name] | default: '一些值得留下的经历与想法，慢慢记录，也慢慢回望。' | escape }}</p><span class="column-count">{% if category_name == '命理学' %}1 个工具 · 1 个资料库{% if category_posts.size > 0 %} · {{ category_posts.size }} 篇文章{% endif %}{% else %}{{ category_posts.size }} 篇文章{% endif %}</span></div>
         <span class="column-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
       </summary>
       <div class="column-articles">
+        {% if category_name == '命理学' %}
+          <ul>
+            <li><a href="{{ '/bazi/' | relative_url }}"><span class="column-post-title">八字算盘</span><span class="column-post-meta">四柱排盘 · 大运流年 · 命盘分析<span aria-hidden="true">打开工具 →</span></span></a></li>
+            <li><a href="{{ '/bazi/' | relative_url }}#library"><span class="column-post-title">命理资料库</span><span class="column-post-meta">干支十神 · 旺衰格局 · 常见命局<span aria-hidden="true">查阅词条 →</span></span></a></li>
+          </ul>
+        {% endif %}
         {% if category_posts.size > 0 %}
           <ul>
           {% for post in category_posts %}
             <li><a href="{{ post.url | relative_url }}"><span class="column-post-title">{{ post.title | escape }}</span><span class="column-post-meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time><span aria-hidden="true">阅读 →</span></span></a></li>
           {% endfor %}
           </ul>
-        {% else %}
+        {% elsif category_name != '命理学' %}
           <p class="column-empty">这里还没有文章，下一段故事正在路上。</p>
         {% endif %}
       </div>
