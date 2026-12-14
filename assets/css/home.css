@@ -1,64 +1,24 @@
-/* Shared palette for the page shell and Chirpy components. */
 body.home-page {
-  --home-page-bg: #e6f3ff;
+  --home-page-bg: #f1f4f2;
   --home-card-bg: #fff;
-  --home-card-border: #d9e8f5;
-  --home-accent: #17659d;
-  --home-tint: #dcefff;
-  --text-color: #293e52;
-  --heading-color: #193753;
-  --text-muted-color: #536d83;
-
-  --main-bg: var(--home-card-bg);
-  --main-border-color: var(--home-card-border);
-  --link-color: var(--home-accent);
-  --link-underline-color: var(--home-card-border);
-  --blockquote-text-color: var(--text-muted-color);
-  --blockquote-border-color: var(--home-tint);
-  --site-subtitle-color: var(--text-muted-color);
-  --sidebar-border-color: var(--home-card-border);
-  --sidebar-muted-color: var(--post-list-text-color);
-  --sidebar-active-color: var(--home-accent);
-  --sidebar-hover-bg: var(--home-tint);
-  --sidebar-btn-bg: var(--card-bg);
-  --sidebar-btn-color: var(--home-accent);
-  --topbar-text-color: var(--text-color);
-  --search-border-color: var(--home-card-border);
-  --search-icon-color: var(--text-muted-color);
-  --post-list-text-color: color-mix(in srgb, var(--text-color) 42%, var(--text-muted-color));
-  --card-bg: color-mix(in srgb, var(--home-tint) 17%, var(--home-card-bg));
-  --card-hover-bg: var(--home-tint);
-  --card-shadow: 0 3px 12px rgb(33 83 127 / 4%);
-  --button-bg: var(--home-card-bg);
-  --btn-border-color: var(--home-card-border);
-  --btn-backtotop-color: var(--home-accent);
-  --btn-backtotop-border-color: var(--home-card-border);
-  --tb-odd-bg: var(--card-bg);
-  --tb-border-color: var(--home-card-border);
+  --home-card-border: rgb(33 62 50 / 8%);
+  --home-accent: #2d6c57;
   background: var(--home-page-bg);
 }
 
 :root[data-bs-theme='dark'] .home-page {
-  --home-page-bg: #101d2b;
-  --home-card-bg: #192a3b;
-  --home-card-border: #30495f;
-  --home-accent: #87ceff;
-  --home-tint: #254767;
-  --text-color: #d9e7f4;
-  --heading-color: #edf6ff;
-  --text-muted-color: #a4bacf;
+  --home-page-bg: #151c1c;
+  --home-card-bg: #202a29;
+  --home-card-border: rgb(226 242 233 / 8%);
+  --home-accent: #93ccb4;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-bs-theme='light']) .home-page {
-    --home-page-bg: #101d2b;
-    --home-card-bg: #192a3b;
-    --home-card-border: #30495f;
-    --home-accent: #87ceff;
-    --home-tint: #254767;
-    --text-color: #d9e7f4;
-    --heading-color: #edf6ff;
-    --text-muted-color: #a4bacf;
+    --home-page-bg: #151c1c;
+    --home-card-bg: #202a29;
+    --home-card-border: rgb(226 242 233 / 8%);
+    --home-accent: #93ccb4;
   }
 }
 
@@ -73,10 +33,10 @@ body.home-page {
   width: min(1200px, calc(100% - 3rem));
   min-height: 4rem;
   padding: 0.55rem 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--home-card-bg) 55%, transparent);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 1.1rem;
   background: color-mix(in srgb, var(--home-card-bg) 84%, transparent);
-  box-shadow: 0 8px 32px rgb(21 64 104 / 9%);
+  box-shadow: 0 8px 32px rgb(12 34 28 / 8%);
   backdrop-filter: blur(18px);
   transform: translateX(-50%);
 }
@@ -154,7 +114,7 @@ body.home-page {
   min-height: 420px;
   max-height: 650px;
   overflow: hidden;
-  background: #365f80;
+  background: #244d5a;
 }
 
 .home-panorama-image {
@@ -171,7 +131,7 @@ body.home-page {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(15 48 82 / 5%), rgb(11 42 72 / 22%));
+  background: linear-gradient(180deg, rgb(12 31 34 / 5%), rgb(12 31 34 / 22%));
   content: '';
 }
 
@@ -237,7 +197,7 @@ body.home-page {
   border: 1px solid var(--home-card-border);
   border-radius: 1.25rem;
   background: var(--home-card-bg);
-  box-shadow: 0 8px 32px rgb(37 92 140 / 7%);
+  box-shadow: 0 8px 32px rgb(25 45 36 / 4%);
 }
 
 .home-page #sidebar {
@@ -939,7 +899,7 @@ body.home-page {
 }
 
 .honors-certificate-dialog::backdrop {
-  background: rgb(11 31 54 / 55%);
+  background: rgb(10 24 20 / 55%);
 }
 
 html:has(.honors-certificate-dialog[open]) {
@@ -1227,7 +1187,7 @@ th:not([aria-sort]) .honors-sort-button {
   max-height: 92dvh;
   margin: auto;
   padding: 1rem;
-  border: 1px solid var(--main-border-color, #d8e7f3);
+  border: 1px solid var(--main-border-color, #dce3df);
   border-radius: 1rem;
   background: var(--main-bg, white);
   color: var(--text-color);
@@ -1322,12 +1282,12 @@ article > .content p.apparatus-photos img {
   background: transparent;
   box-shadow: none;
   transform: none;
-  color: var(--text-muted-color, #566e83);
+  color: var(--text-muted-color, #7d8e81);
   font-size: .75rem;
   line-height: 1.8;
 }
 .home-page #tail-wrapper .site-footer p { margin: 0; text-align: center; }
-.home-page #tail-wrapper .site-footer p + p { font-size: .7rem; }
+.home-page #tail-wrapper .site-footer p + p { font-size: .7rem; opacity: .8; }
 .home-page #tail-wrapper .site-footer a {
   color: inherit;
   font-weight: 400;
