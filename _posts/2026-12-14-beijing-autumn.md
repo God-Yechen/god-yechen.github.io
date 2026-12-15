@@ -37,10 +37,10 @@ toc: false
 以前来天坛，总没顾上好好转一转。这次有时间，就慢慢走了一圈。抬头是金黄的银杏，顺着两排树往里看，远处又露出一点蓝色的圆屋顶。挑几张自己喜欢的照片晒一晒。
 {: .prose-paragraph }
 
-![银杏叶之间露出的绿瓦屋檐](/assets/img/posts/2026-12-14-beijing-autumn/temple-of-heaven-ginkgo-eaves.jpg) ![两排树之间露出的天坛蓝色圆屋顶](/assets/img/posts/2026-12-14-beijing-autumn/temple-of-heaven-blue-roof.jpg)
+![银杏叶之间露出的绿瓦屋檐](/assets/img/posts/2026-12-14-beijing-autumn/temple-of-heaven-ginkgo-eaves.jpg) ![路旁的金黄银杏和蓝天](/assets/img/posts/2026-12-14-beijing-autumn/beijing-ginkgo-street.jpg)
 {: .apparatus-photos style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 38rem;" }
 
-![路旁的金黄银杏和蓝天](/assets/img/posts/2026-12-14-beijing-autumn/beijing-ginkgo-street.jpg)
+![两排树之间露出的天坛蓝色圆屋顶](/assets/img/posts/2026-12-14-beijing-autumn/temple-of-heaven-blue-roof.jpg)
 {: .article-image style="max-width: min(100%, 26rem); margin-inline: auto;" }
 
 ## 南锣鼓巷
