@@ -1,0 +1,327 @@
+:root{color-scheme:light dark}
+body{margin:0;background:light-dark(#f6f5f1,#141b2b)}
+#zodiac-atlas{min-height:100vh}
+#zodiac-atlas a{color:inherit;text-decoration:none}
+#zodiac-atlas a:hover{text-decoration:underline;text-underline-offset:4px}
+#zodiac-atlas .za-brand{display:flex;gap:9px;align-items:center;white-space:nowrap}
+#zodiac-atlas .za-crumb{white-space:nowrap}
+#zodiac-atlas :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#zodiac-atlas .za-advice p{text-wrap:pretty}
+#zodiac-atlas{--paper:light-dark(#f6f5f1,#141b2b);--box:light-dark(#fffefa,#1d273a);--ink:light-dark(#202e48,#eef1f8);--dim:light-dark(#626c7c,#b3bdd2);--accent:light-dark(#384e83,#b9ccff);--soft:light-dark(#eef1f8,#2a3855);--rule:light-dark(#e3e3df,#34425d);--gold:light-dark(#895a21,#efc994);--serif:"Songti SC","SimSun","Noto Serif SC",serif;--radius:14px;font:14px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);container-type:inline-size;font-variant-numeric:tabular-nums}
+#zodiac-atlas *{box-sizing:border-box}
+#zodiac-atlas [hidden]{display:none!important}
+#zodiac-atlas :is(h1,h2,h3,p){margin:0;color:inherit;line-height:inherit}
+#zodiac-atlas :is(button,input,select){font:inherit;color:inherit;min-width:0}
+#zodiac-atlas button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:0;padding:0;cursor:pointer;transition:background .15s}
+#zodiac-atlas button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#zodiac-atlas :is(select,input){background:var(--box);border:1px solid var(--rule);border-radius:8px;width:100%;height:43px;padding:0 9px}
+#zodiac-atlas select{cursor:pointer;padding:0 3px;text-align:center}
+#zodiac-atlas small{font-size:12px;color:var(--dim)}
+#zodiac-atlas .za-wrap{width:min(94%,1100px);margin:auto}
+#zodiac-atlas header{background:var(--box)}
+#zodiac-atlas :is(.za-row,.za-nav,h2,.za-label,.za-privacy,footer,.za-profile,.za-tags,.za-related,#za-cats,#za-sections){display:flex;align-items:center;gap:10px}
+#zodiac-atlas :is(.za-row,.za-label,footer){justify-content:space-between}
+#zodiac-atlas .za-nav{height:56px;gap:12px}
+#zodiac-atlas .za-nav img{border-radius:50%}
+#zodiac-atlas .za-nav strong{font-size:15px}
+#zodiac-atlas .za-crumb{color:var(--dim)}
+#zodiac-atlas .za-link{color:var(--accent);font-size:13px}
+#zodiac-atlas #za-pair-link{margin-left:auto}
+#zodiac-atlas .za-read-actions{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:12px}
+#zodiac-atlas .za-who a{display:inline-block;margin-top:4px}
+#za-reading section+section{margin-top:1.25em}
+#zodiac-atlas .za-story-button,#zodiac-atlas #za-pair-this{padding:7px 13px;background:var(--accent);color:var(--box);border-radius:7px}
+#zodiac-atlas #za-theme{border-left:1px solid var(--rule);padding-left:14px;height:26px}
+#zodiac-atlas .za-ico{width:18px;height:18px;display:block;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#zodiac-atlas .za-banner{position:relative;isolation:isolate;background:#152545;color:#fff7df;overflow:hidden}
+#za-sky{position:absolute;height:100%;width:100%;right:0;top:0;z-index:-2}
+#zodiac-atlas .za-heading{display:flex;flex-direction:column;justify-content:center;height:clamp(134px,15.4cqw,172px);padding:0 8px;gap:6px}
+#zodiac-atlas h1{font:600 clamp(30px,4cqw,46px)/1.25 var(--serif);letter-spacing:.12em}
+#zodiac-atlas .za-heading p{letter-spacing:.04em;color:#e6ebfa}
+#zodiac-atlas .za-content{padding-top:20px}
+#zodiac-atlas .za-columns{display:grid;grid-template-columns:minmax(275px,31%) 1fr;gap:18px;align-items:start}
+#zodiac-atlas .za-panel{background:var(--box);border:1px solid var(--rule);border-radius:var(--radius);padding:20px;min-width:0}
+#zodiac-atlas h2{font-size:17px;font-weight:600;gap:8px}
+#za-calendar{color:var(--accent)}
+#zodiac-atlas .za-label{margin:16px 0 6px;font-size:13px}
+#zodiac-atlas .za-date{display:grid;grid-template-columns:1.32fr 1fr 1fr;gap:6px}
+#zodiac-atlas .za-main{width:100%;background:light-dark(#2e4475,#bed0ff);color:light-dark(#fff,#16244a);font-weight:600;height:44px;border-radius:8px;gap:12px;margin:20px 0 12px}
+#zodiac-atlas .za-main:hover{color:light-dark(white,#142449);filter:brightness(1.12)}
+#zodiac-atlas .za-privacy{justify-content:center;gap:5px}
+#za-shield .za-ico{width:14px}
+#zodiac-atlas .za-result{align-self:stretch;padding:19px 24px}
+#zodiac-atlas .za-profile{gap:22px}
+#zodiac-atlas .za-map{width:clamp(112px,14.7cqw,166px);flex:none;display:block}
+#zodiac-atlas .za-meta{font-size:12px;color:var(--dim)}
+#zodiac-atlas .za-name{display:flex;align-items:baseline;gap:11px;margin:2px 0 4px}
+#zodiac-atlas h3{font:600 32px/1.4 var(--serif);letter-spacing:.06em}
+#zodiac-atlas .za-name em{font:italic 21px Georgia,serif;color:var(--gold)}
+#zodiac-atlas :is(.za-tags,.za-related,#za-cats){gap:7px;flex-wrap:wrap}
+#zodiac-atlas .za-tags{margin-top:10px}
+#zodiac-atlas :is(.za-tags,.za-related) button{background:var(--soft);border-radius:5px;padding:4px 10px;color:var(--accent);font-size:13px}
+#zodiac-atlas #za-sections{gap:clamp(14px,3cqw,34px);margin:12px 0;border-bottom:1px solid var(--rule)}
+#za-sections button{padding:9px 0;border-bottom:2px solid transparent;color:var(--dim);margin-bottom:-1px}
+#za-sections button[aria-pressed=true]{color:var(--accent);border-color:currentColor;font-weight:600}
+#za-reading{line-height:1.85}
+#za-reading strong{display:block;margin-bottom:3px;font-size:15px}
+#zodiac-atlas .za-note{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+#zodiac-atlas .za-directory{margin:22px 0 12px}
+#za-list,#za-items{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+#zodiac-atlas #za-list button{border:1px solid var(--rule);border-radius:10px;background:var(--box);padding:12px 4px;gap:10px;min-width:0}
+#zodiac-atlas #za-list button[aria-pressed=true],#zodiac-atlas #za-list button:hover{border-color:var(--accent);background:var(--soft);text-decoration:none}
+#za-list span{text-align:left;font-weight:600}
+#za-list small{display:block;font:italic 13px/1.4 Georgia,serif}
+#zodiac-atlas .za-glyph{width:29px;height:29px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex:none}
+#zodiac-atlas .za-el0{color:light-dark(#ac5137,#fba686)}
+#zodiac-atlas .za-el1{color:light-dark(#926b30,#e1bd7d)}
+#zodiac-atlas .za-el2{color:light-dark(#397769,#8cd9c2)}
+#zodiac-atlas .za-el3{color:light-dark(#4769aa,#98bcff)}
+#zodiac-atlas footer{color:var(--dim);font-size:12px;flex-wrap:wrap;padding:20px 0;gap:4px 14px}
+#zodiac-atlas .za-filters{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+#zodiac-atlas #za-query{flex:1 1 260px}
+#za-cats button{padding:6px 12px;border-radius:7px}
+#za-cats button[aria-pressed=true]{background:var(--accent);color:var(--box)}
+#za-items{grid-template-columns:repeat(auto-fill,minmax(min(212px,100%),1fr))}
+#zodiac-atlas #za-items button{background:var(--box);padding:14px 16px;justify-content:start;text-align:left;border:1px solid var(--rule);border-radius:10px;gap:14px}
+#za-items small{display:block;margin-top:3px}
+#zodiac-atlas .za-related{margin-top:14px}
+#za-detail{margin-top:16px}
+#za-detail p{line-height:1.9;margin-top:8px}
+#za-detail h3{font-size:24px}
+#zodiac-atlas .za-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+#zodiac-atlas .za-pair button{display:grid;gap:5px;padding:18px 5px;border-radius:10px;background:var(--soft);font-size:18px}
+#zodiac-atlas .za-pair button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+@container(max-width:830px){
+ #zodiac-atlas .za-columns{gap:12px;grid-template-columns:257px 1fr}
+ #zodiac-atlas .za-panel{padding:15px}
+ #zodiac-atlas .za-profile{gap:13px}
+ #zodiac-atlas .za-map{width:105px}
+ #zodiac-atlas .za-tags button{padding:4px 7px}
+ #zodiac-atlas #za-list button{gap:6px}
+ #zodiac-atlas .za-glyph{width:23px}
+ #zodiac-atlas .za-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#132141eb,transparent 70%)}
+}
+@container(max-width:715px){
+ #zodiac-atlas .za-columns{grid-template-columns:1fr}
+ #za-list{grid-template-columns:repeat(4,1fr)}
+ #zodiac-atlas .za-heading{height:124px}
+ #zodiac-atlas .za-panel{padding:16px}
+ #zodiac-atlas .za-label{margin-top:10px}
+ #zodiac-atlas .za-main{margin:14px 0 8px}
+ #zodiac-atlas .za-crumb{display:none}
+ #zodiac-atlas #za-sky{width:805px;max-width:none;right:calc(22% - 198px)}
+ #zodiac-atlas .za-heading p{max-width:59%;font-size:13px;text-wrap:balance}
+}
+@container(max-width:500px){
+ #za-list{grid-template-columns:repeat(3,1fr)}
+ #zodiac-atlas .za-nav{gap:8px}
+ #zodiac-atlas #za-theme{padding-left:10px}
+ #zodiac-atlas .za-map{width:84px}
+ #zodiac-atlas .za-tags{gap:5px}
+ #zodiac-atlas .za-tags button{font-size:12px;padding:3px 6px}
+ #zodiac-atlas .za-name{gap:7px;flex-wrap:wrap}
+ #zodiac-atlas h3{font-size:25px}
+ #zodiac-atlas .za-name em{font-size:16px}
+ #zodiac-atlas #za-sections{font-size:13px;gap:0;justify-content:space-between}
+ #zodiac-atlas #za-list button{flex-direction:column;gap:3px;padding:8px 2px}
+ #za-list span{text-align:center}
+ #zodiac-atlas .za-banner:after{background:linear-gradient(90deg,#132141d9,#13214165 54%,transparent 74%)}
+ #zodiac-atlas .za-profile{gap:10px}
+ #zodiac-atlas #za-cats{gap:5px}
+ #za-cats button{padding:6px 8px}
+ #zodiac-atlas .za-heading{padding:0}
+ #zodiac-atlas :is(select,input){font-size:16px}
+}
+@container(max-width:370px){
+ #zodiac-atlas .za-map{width:68px}
+ #zodiac-atlas .za-profile{gap:8px}
+ #zodiac-atlas .za-panel{padding:12px}
+ #zodiac-atlas .za-name em{font-size:14px}
+ #zodiac-atlas .za-nav strong{font-size:14px}
+ #zodiac-atlas .za-heading h1{font-size:27px}
+ #zodiac-atlas #za-result .za-profile{display:grid;grid-template-columns:68px 1fr;gap:6px}
+ #zodiac-atlas .za-profile>div{display:contents}
+ #zodiac-atlas .za-profile .za-map{grid-column:1;grid-row:1/3}
+ #zodiac-atlas .za-profile .za-name{grid-column:2;grid-row:2;margin:0}
+ #zodiac-atlas .za-profile .za-meta:first-child{grid-column:2;grid-row:1;text-wrap:balance}
+ #zodiac-atlas .za-profile .za-meta:not(:first-child),#zodiac-atlas .za-profile .za-tags{grid-column:1/-1;margin:0}
+ #zodiac-atlas .za-directory h2{font-size:15px}
+ #za-list small{font:11px/1.5 "Microsoft YaHei",sans-serif}
+}
+@media(pointer:coarse){
+ #zodiac-atlas button:not(#za-theme),#zodiac-atlas :is(select,input){min-height:44px}
+ #zodiac-atlas #za-theme{min-width:40px;height:44px}
+}
+#zodiac-atlas .za-choose{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:15px 24px;gap:16px}
+#zodiac-atlas .za-who{display:flex;align-items:center;gap:20px;justify-content:center;min-width:0}
+#zodiac-atlas .za-who:last-child{flex-direction:row-reverse}
+#zodiac-atlas .za-who .za-map{width:110px}
+#zodiac-atlas .za-who label,#zodiac-atlas .za-who small{display:block;color:var(--dim);font-size:13px}
+#zodiac-atlas .za-who select{width:clamp(140px,17cqw,192px);height:42px;font-size:19px;font-weight:600;margin:4px 0;text-align:left;padding-left:10px}
+#zodiac-atlas #za-swap{background:var(--soft);color:var(--accent);width:44px;height:44px;border-radius:50%}
+#zodiac-atlas #za-swap:hover{box-shadow:0 0 0 1px var(--accent)}
+#zodiac-atlas .za-compare{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(282px,1fr);gap:16px;margin-top:16px}
+#zodiac-atlas .za-guide{padding:19px 24px}
+#zodiac-atlas #za-duo{font-size:20px;letter-spacing:.04em}
+#zodiac-atlas .za-advice{padding:12px 0;border-top:1px solid var(--rule);line-height:1.8}
+#zodiac-atlas .za-guide h2{margin-bottom:12px}
+#zodiac-atlas .za-advice h4{font-size:15px;display:flex;align-items:center;gap:8px;margin:0 0 3px;color:var(--accent)}
+#zodiac-atlas .za-advice:nth-child(3) h4{color:light-dark(#a94b59,#ffaabb)}
+#zodiac-atlas .za-advice:nth-child(4) h4{color:light-dark(#377566,#97dcc1)}
+#zodiac-atlas .za-talk{background:var(--soft);border-radius:9px;padding:11px 14px;line-height:1.8}
+#zodiac-atlas .za-talk b{font-size:13px;color:var(--accent)}
+#zodiac-atlas .za-suggestions{padding:20px}
+#zodiac-atlas .za-suggestions h4{font-size:13px;color:var(--dim);margin:13px 0 4px;font-weight:500}
+#zodiac-atlas .za-suggestions button{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;width:100%;text-align:left;gap:8px;padding:9px 6px;border-radius:7px;align-items:center;min-height:44px}
+#zodiac-atlas .za-suggestions button:hover,#zodiac-atlas .za-suggestions button[aria-pressed=true]{background:var(--soft);text-decoration:none}
+#zodiac-atlas .za-suggestions .za-glyph{width:21px;height:21px}
+#zodiac-atlas .za-suggestions button small{font-size:13px;text-align:right}
+#zodiac-atlas .za-suggestions button span{color:var(--accent)}
+@container(max-width:760px){
+ #zodiac-atlas .za-compare{grid-template-columns:1fr}
+ #zodiac-atlas .za-who{gap:10px}
+ #zodiac-atlas .za-who .za-map{width:84px}
+ #zodiac-atlas .za-choose{padding:14px;gap:6px}
+}
+@container(max-width:590px){
+ #zodiac-atlas .za-choose{padding:13px 7px;gap:2px}
+ #zodiac-atlas .za-who,#zodiac-atlas .za-who:last-child{flex-direction:column;gap:5px;text-align:center}
+ #zodiac-atlas .za-who select{width:clamp(94px,32cqw,145px);font-size:16px;height:44px;padding-left:5px}
+ #zodiac-atlas .za-who small{font-size:12px}
+ #zodiac-atlas .za-who .za-map{width:74px}
+ #zodiac-atlas .za-guide,#zodiac-atlas .za-suggestions{padding:15px}
+ #zodiac-atlas .za-advice .za-link{min-height:0}
+ #zodiac-atlas .za-compare{gap:12px;margin-top:12px}
+ #zodiac-atlas #za-duo{font-size:18px}
+}
+@container(max-width:404px){
+ #zodiac-atlas .za-nav{gap:7px}
+ #zodiac-atlas .za-nav strong{font-size:13px}
+ #zodiac-atlas .za-nav button .za-ico:not(#za-theme *){display:none}
+ #zodiac-atlas .za-nav .za-link{font-size:12px}
+ #zodiac-atlas #za-theme{padding-left:6px;min-width:24px}
+ #zodiac-atlas .za-nav img{width:22px;height:22px}
+}
+@container(max-width:325px){
+ #zodiac-atlas .za-nav img{display:none}
+ #zodiac-atlas .za-suggestions button{gap:5px}
+}
+@container(max-width:404px){#zodiac-atlas .za-brand{gap:5px}}
+
+/* Zodiac portraits */
+#zodiac-atlas.za-in-atlas .za-banner{display:none}
+#zodiac-atlas.za-in-atlas main.za-content{width:100%;max-width:none;padding-top:0}
+#zodiac-atlas.za-in-atlas footer{width:min(94%,1100px);margin:auto}
+#zodiac-atlas .za-night{
+ position:relative;isolation:isolate;color:#fff0ca;
+ background:radial-gradient(ellipse at 25% 45%,#223b65 0%,#101f3d 40%,#081126 83%);
+ border-bottom:1px solid #a58556;
+}
+#za-horizon,#za-horizon svg{position:absolute;inset:0;pointer-events:none}
+#za-horizon{z-index:-1;overflow:hidden}
+#zodiac-atlas .za-observatory{
+ width:min(90%,1170px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+ align-items:center;gap:clamp(28px,5cqw,82px);padding:clamp(22px,3.5cqw,50px) 0;
+}
+#zodiac-atlas .za-wheel{width:100%;max-width:555px;justify-self:center;min-width:0}
+#za-dial{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 14px 22px #060b169c)}
+#za-signs,#za-signs .za-upright{transition:transform 680ms cubic-bezier(.24,.69,.23,1)}
+#za-signs{transform-origin:0 0;transform:rotate(var(--turn,0deg))}
+#za-signs .za-upright{transform-origin:0 0;transform:rotate(calc(-1 * var(--turn,0deg)))}
+#za-signs a{color:#efd29b;cursor:pointer}
+#za-signs .za-slice{fill:#0e234734;stroke:#e8c380;stroke-opacity:.24;stroke-width:.8;transition:fill .25s,stroke-opacity .25s}
+#zodiac-atlas #za-signs a:focus-visible{outline:none}
+#za-signs a:hover .za-slice{fill:#a9bbed28;stroke-opacity:.58}
+#za-signs a:focus-visible .za-slice{stroke:#fff3bf;stroke-opacity:1;stroke-width:2}
+#zodiac-atlas #za-signs a[aria-current]{color:#231b21}
+#za-signs a[aria-current] .za-slice{fill:url(#za-gold-leaf);stroke:#fff2bd;stroke-opacity:1;stroke-width:1.8}
+#za-signs a[aria-current]:focus-visible .za-slice{stroke:#fff;stroke-width:4}
+#za-signs text{font-size:19px;font-weight:600;letter-spacing:.07em}
+#za-constellation{pointer-events:none}
+#za-constellation .za-sky-drawing{animation:za-stars-in .6s ease-out}
+@keyframes za-stars-in{from{opacity:.15}to{opacity:1}}
+#zodiac-atlas .za-bio{min-width:0;text-shadow:0 2px 10px #050c1c}
+.za-volume{color:#e4c68a;font-size:14px;letter-spacing:.23em}
+#zodiac-atlas .za-bio h1{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .32em;margin:.13em 0 .19em;
+ color:#ffefcc;font:600 clamp(48px,6cqw,84px)/1.18 var(--serif);letter-spacing:.065em;
+}
+.za-bio h1 em{color:#edcc8c;font:italic 400 clamp(25px,3.1cqw,44px)/1.15 'Cormorant Garamond',Georgia,serif;letter-spacing:0}
+.za-facts{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;color:#e5d8bc;font-size:14px}
+#zodiac-atlas .za-facts button{border-bottom:1px dotted #d8bd7980;padding:2px 0;color:inherit}
+#zodiac-atlas .za-facts button:hover{color:#fff1bd}
+.za-divider{display:flex;align-items:center;gap:9px;color:#edcc8c;margin:20px 0;font-size:13px}
+.za-divider::before,.za-divider::after{content:"";height:1px;background:linear-gradient(90deg,#dbb77455,#dbb774bd);width:34px}
+.za-divider::after{background:linear-gradient(90deg,#dbb774bd,#dbb77412);width:min(58%,180px)}
+#zodiac-atlas .za-bio h2{color:#f9e9c7;font:600 clamp(20px,2.2cqw,29px)/1.55 var(--serif);text-wrap:balance}
+#zodiac-atlas .za-bio p{color:#e0e5f1;font-size:15px;line-height:1.9;margin-top:10px;max-width:30em;text-wrap:pretty}
+.za-bio-actions{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin-top:24px}
+#zodiac-atlas .za-bio-actions a{color:#f4d99f}
+#zodiac-atlas #za-start-reading{min-height:44px;padding:0 18px;gap:15px;border-radius:5px;color:#231b21;background:#f2d092;text-shadow:none;font-weight:600}
+#zodiac-atlas #za-start-reading:hover{background:#ffe2a7}
+#zodiac-atlas #za-open-knowledge{color:#f4d99f;border-bottom:1px dotted #dbb77485;padding:6px 0;min-height:44px}
+#zodiac-atlas .za-night :focus-visible{outline-color:#ffe7a6}
+#zodiac-atlas #za-essay{width:min(91%,795px);margin:auto;padding:10px 0 18px;font-size:16px;line-height:2}
+#za-essay .za-jumps{
+ display:flex;gap:4px 15px;justify-content:space-between;flex-wrap:wrap;
+ padding:10px 0;border-bottom:1px solid var(--rule);
+}
+#zodiac-atlas .za-jumps button{font-size:14px;color:var(--accent);min-height:40px}
+#za-essay .za-chapter{scroll-margin-top:18px;padding:27px 0 28px;border-bottom:1px solid var(--rule)}
+#zodiac-atlas .za-chapter h3{font:600 21px/1.55 var(--serif);letter-spacing:.02em;margin:0 0 10px}
+#zodiac-atlas .za-chapter small{display:block;color:var(--gold);font:500 13px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.06em;margin-bottom:7px}
+#za-essay .za-chapter p{text-wrap:pretty;letter-spacing:.025em}
+#za-essay .za-next{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--accent);font-size:14px;margin-top:24px}
+#za-knowledge{width:min(91%,1100px);margin:22px auto 10px;border:1px solid var(--rule);border-radius:10px;background:var(--box);scroll-margin-top:18px}
+#za-knowledge summary{display:flex;align-items:center;justify-content:space-between;gap:15px;cursor:pointer;padding:16px 22px;list-style:none;min-height:70px}
+#za-knowledge summary::-webkit-details-marker{display:none}
+#za-knowledge summary strong{font-size:17px;letter-spacing:.04em}
+#za-knowledge summary small{margin-left:22px;font-size:13px;color:var(--dim)}
+#za-knowledge summary .za-expand{font-size:22px;font-weight:300;color:var(--accent);transition:transform .2s}
+#za-knowledge[open] summary .za-expand{transform:rotate(45deg)}
+#za-shelf{padding:4px 22px 22px}
+#za-knowledge .za-directory{margin:16px 0 10px}
+#zodiac-atlas #za-knowledge .za-panel{background:var(--soft);border-color:transparent}
+#zodiac-atlas #za-items button{background:var(--paper)}
+#zodiac-atlas #za-items button:hover{border-color:var(--accent)}
+#zodiac-atlas #za-library[aria-current="page"]{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+@container(max-width:650px){
+ #za-knowledge summary{padding:14px 16px}
+ #za-knowledge summary small{display:block;margin:3px 0 0}
+ #za-shelf{padding:0 14px 16px}
+ #za-knowledge .za-filters{gap:10px}
+ #za-knowledge #za-cats{gap:3px}
+ #za-knowledge #za-cats button{font-size:12px;padding:6px 8px}
+ #za-knowledge #za-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #zodiac-atlas #za-knowledge #za-items button{padding:11px 10px}
+}
+@container(max-width:850px){
+ #zodiac-atlas .za-observatory{width:92%;gap:22px}
+ #za-signs text{font-size:22px;letter-spacing:0}
+ .za-volume{font-size:12px}
+ .za-divider{margin:13px 0}
+ .za-bio-actions{margin-top:17px;gap:8px 14px}
+}
+@container(max-width:650px){
+ #zodiac-atlas .za-observatory{width:92%;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 0 30px}
+ #zodiac-atlas .za-wheel{max-width:444px;width:min(100%,75vh)}
+ #za-signs text{font-size:23px}
+ #zodiac-atlas .za-bio{width:min(100%,32rem);justify-self:center;text-align:center}
+ #zodiac-atlas .za-bio h1,#zodiac-atlas .za-bio h2,.za-facts,.za-divider,.za-bio-actions{justify-content:center}
+ #zodiac-atlas .za-bio h1{font-size:clamp(36px,10cqw,54px)}
+ .za-divider::after,.za-divider::before{width:52px}
+ .za-bio h1 em{font-size:clamp(23px,6.8cqw,32px)}
+ #zodiac-atlas .za-bio p{font-size:14px;margin:8px auto 0}
+ #zodiac-atlas #za-essay{font-size:15px;line-height:1.95}
+ #za-essay .za-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;text-align:center}
+ #zodiac-atlas .za-jumps button{font-size:clamp(12px,3.3cqw,14px);min-height:44px;white-space:nowrap}
+ #zodiac-atlas .za-chapter h3{font-size:19px}
+ #za-essay .za-chapter{padding:20px 0}
+ #za-essay .za-next{font-size:12px;gap:4px}
+ #zodiac-atlas #za-pair-this{padding:8px}
+ #zodiac-atlas .za-who a{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #za-signs,#za-signs .za-upright,#za-signs .za-slice{transition:none}
+ #za-constellation .za-sky-drawing{animation:none}
+}

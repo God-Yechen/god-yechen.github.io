@@ -1,0 +1,14 @@
+- title: 十二星座工具与图鉴
+  date: '2026-12-17 12:38:50 +0800'
+  section: 兴趣工坊
+  summary: 按生日查询太阳星座，在互动星盘中阅读十二星座详解、查阅基础知识，也可以看看两个人做朋友、谈恋爱和一起玩的相处建议。
+  links:
+    - title: 星座查询
+      url: /zodiac/#query
+      target: _self
+    - title: 十二星座图鉴
+      url: /zodiac/#atlas
+      target: _self
+    - title: 星座配对
+      url: /zodiac/
+      target: _self

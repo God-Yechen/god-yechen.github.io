@@ -6,12 +6,41 @@ layout: home-shell
 {% assign empty_posts = '' | split: '' %}
 {% assign posts = paginator.posts | default: empty_posts | where_exp: 'item', 'item.hidden != true' %}
 
-{% if posts.size == 0 %}
-  <p class="home-empty text-muted">还没有发布文章。</p>
+{% assign updates = site.data.home_updates | default: empty_posts %}
+{% if site.data.home_update %}
+  {% assign updates = updates | push: site.data.home_update %}
+{% endif %}
+{% assign updates = updates | sort: 'date' | reverse %}
+{% assign visible_updates = empty_posts %}
+{% if paginator.page == 1 %}
+  {% assign oldest_post = posts | last %}
+  {% assign oldest_time = oldest_post.date | date: '%s' | plus: 0 %}
+  {% for update in updates %}
+    {% assign update_time = update.date | date: '%s' | plus: 0 %}
+    {% if paginator.next_page == nil or update_time >= oldest_time %}
+      {% assign visible_updates = visible_updates | push: update %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% assign rendered_updates = 0 %}
+
+{% if posts.size == 0 and visible_updates.size == 0 %}
+  <p class="home-empty text-muted">还没有发布内容。</p>
 {% endif %}
 
 <div id="post-list" class="flex-grow-1 px-xl-1">
   {% for post in posts %}
+    {% assign post_time = post.date | date: '%s' | plus: 0 %}
+    {% for update in visible_updates offset: rendered_updates %}
+      {% assign update_time = update.date | date: '%s' | plus: 0 %}
+      {% if update_time >= post_time %}
+        {% capture update_heading_id %}home-update-title-{{ rendered_updates }}{% endcapture %}
+        {% include home-update.html update=update lang=lang heading_id=update_heading_id %}
+        {% assign rendered_updates = rendered_updates | plus: 1 %}
+      {% else %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
     <article class="card-wrapper card">
       <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
         {% assign card_body_col = '12' %}
@@ -95,6 +124,11 @@ layout: home-shell
         </div>
       </a>
     </article>
+  {% endfor %}
+  {% for update in visible_updates offset: rendered_updates %}
+    {% capture update_heading_id %}home-update-title-{{ rendered_updates }}{% endcapture %}
+    {% include home-update.html update=update lang=lang heading_id=update_heading_id %}
+    {% assign rendered_updates = rendered_updates | plus: 1 %}
   {% endfor %}
 </div>
 <!-- #post-list -->

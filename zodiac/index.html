@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星座配对 · 奶龙的博客</title>
+  <meta name="description" content="按生日查询太阳星座，通过十二星座图鉴了解性格与相处方式，查阅四元素、三模式、守护星和对宫，并查看星座配对建议。">
+  <link rel="icon" href="../bazi/avatar.webp">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="../bazi/lunar.js"></script>
+  <script defer src="portraits.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
+</head>
+<body>
+<noscript>请启用 JavaScript 后使用星座查询与配对。<a href="../workshop/">返回兴趣工坊</a></noscript>
+<div id="zodiac-atlas" lang="zh-CN" aria-label="奶龙的博客 · 十二星座">
+  <header id="query">
+    <span id="library" hidden></span>
+    <span id="portraits" hidden></span><span id="atlas" hidden></span><span id="atlas-knowledge" hidden></span>
+    <div class="za-wrap za-nav">
+      <a class="za-brand" href="../workshop/#十二星座" aria-label="返回奶龙的博客兴趣工坊">
+        <img src="../bazi/avatar.webp" alt="" width="29" height="29"><strong>奶龙的博客</strong>
+      </a><a class="za-crumb" href="../workshop/#十二星座">/　兴趣工坊</a>
+      <button id="za-pair-link" class="za-link">星座配对</button>
+      <button id="za-library" class="za-link"></button>
+      <button id="za-theme" aria-label="切换明暗主题"></button>
+    </div>
+  </header>
+  <div class="za-banner">
+    <svg aria-hidden="true" id="za-sky" viewBox="0 0 1024 158" preserveAspectRatio="xMaxYMid slice"></svg>
+    <div class="za-wrap za-heading">
+      <h1 id="za-title">十二星座</h1>
+      <p id="za-lead">查一查出生那天，太阳落在哪个星座。</p>
+    </div>
+  </div>
+  <main class="za-wrap za-content">
+    <div id="za-home" hidden>
+      <div class="za-columns">
+        <section class="za-panel za-input">
+          <div class="za-row"><h2><span id="za-calendar"></span>出生信息</h2><button id="za-example" class="za-link">交界日示例 ↗</button></div>
+          <div class="za-label">公历生日 <small>1901 — 2099</small></div>
+          <div class="za-date">
+            <select id="za-year" aria-label="出生年"></select>
+            <select id="za-month" aria-label="出生月"></select>
+            <select id="za-day" aria-label="出生日"></select>
+          </div>
+          <label class="za-label" for="za-time">出生时间 <small>选填 · 北京时间</small></label>
+          <input type="time" id="za-time" step="60">
+          <button class="za-main" id="za-submit">查询太阳星座 <span>→</span></button>
+          <small class="za-privacy"><span id="za-shield"></span>生日仅在本页计算，不保存</small>
+        </section>
+        <section class="za-panel za-result" aria-label="查询结果">
+          <div id="za-result" aria-live="polite"></div>
+          <div class="za-read-actions"><a class="za-link" id="za-full" href="#atlas"></a><button id="za-from-sign" class="za-link"></button></div>
+          <div id="za-sections" role="group" aria-label="解读主题"></div>
+          <div id="za-reading" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="za-row za-directory"><h2>十二星座速查</h2><button id="za-all" class="za-link">浏览星座图鉴 →</button></div>
+      <div id="za-list" role="group" aria-label="选择星座"></div>
+    </div>
+    <div id="za-match">
+      <section class="za-panel za-choose" aria-label="选择两个人的星座">
+        <div class="za-who">
+          <div id="za-my-map" aria-hidden="true"></div>
+          <div><label for="za-me">我的星座</label><select id="za-me"></select><small id="za-my-meta"></small><a class="za-link" id="za-read-me" href="#atlas"></a></div>
+        </div>
+        <button id="za-swap" aria-label="交换两人的星座"><svg aria-hidden="true" viewBox="0 0 24 24" class="za-ico"><path d="M3 8H21L16 3M21 16H3L8 21"/></svg></button>
+        <div class="za-who">
+          <div id="za-their-map" aria-hidden="true"></div>
+          <div><label for="za-them">对方的星座</label><select id="za-them"></select><small id="za-their-meta"></small><a class="za-link" id="za-read-them" href="#atlas"></a></div>
+        </div>
+      </section>
+      <div class="za-compare">
+        <section class="za-panel za-guide" aria-label="两个人的相处建议" aria-live="polite">
+          <h2 id="za-duo"></h2>
+          <div class="za-advice"><h4><span id="za-friends-icon"></span>做朋友</h4><p id="za-friends"></p></div>
+          <div class="za-advice"><h4><span id="za-love-icon"></span>谈恋爱</h4><p id="za-love"></p></div>
+          <div class="za-advice"><div class="za-row"><h4><span id="za-play-icon"></span>一起玩</h4><button class="za-link" id="za-other-plan">换个玩法 ↻</button></div><p id="za-play"></p></div>
+          <div class="za-talk"><b id="za-ask"></b><p id="za-words"></p></div>
+        </section>
+        <aside class="za-panel za-suggestions">
+          <h2 id="za-for"></h2>
+          <div id="za-recs"></div>
+        </aside>
+      </div>
+    </div>
+    <section id="za-portraits" aria-label="十二星座图鉴" hidden>
+      <div class="za-night">
+        <div id="za-horizon" aria-hidden="true"></div>
+        <div class="za-wrap za-observatory">
+          <nav class="za-wheel" aria-label="点选星座，切换图鉴">
+            <svg id="za-dial" viewBox="0 0 560 560" role="group" aria-label="十二星座转盘"></svg>
+          </nav>
+          <div class="za-bio">
+            <div id="za-synopsis" aria-live="polite" aria-atomic="true"></div>
+            <div class="za-bio-actions">
+              <button id="za-start-reading">阅读星座详解 <span aria-hidden="true">↓</span></button>
+              <button id="za-open-knowledge">基础知识 →</button>
+              <a href="#query">按生日查询 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <details id="za-knowledge">
+        <summary><span><strong>基础知识</strong><small>四元素 · 三模式 · 守护星 · 对宫</small></span><span class="za-expand" aria-hidden="true">＋</span></summary>
+        <div id="za-shelf">
+      <div class="za-filters">
+        <input type="search" id="za-query" aria-label="搜索图鉴基础知识" placeholder="查术语，如「火象」「固定宫」「金星」">
+        <div id="za-cats" role="group" aria-label="基础知识分类"></div>
+      </div>
+      <div id="za-detail" hidden></div>
+      <div class="za-row za-directory"><h2 id="za-category"></h2><small id="za-count" role="status"></small></div>
+      <div id="za-items"></div>
+        </div>
+      </details>
+      <article id="za-essay"></article>
+    </section>
+    <footer>
+      <span><a href="../workshop/#十二星座">← 返回兴趣工坊</a>　·　回归黄道（UTC+8）</span>
+      <span>星座描写与配对仅供娱乐，相处以双方感受为准。</span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

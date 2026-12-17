@@ -325,6 +325,35 @@ body.home-page {
   box-shadow: none;
 }
 
+.home-page #post-list .home-update-card {
+  border-radius: .65rem;
+  background: var(--card-bg);
+}
+
+.home-update-card .post-meta > i:not(:first-child) {
+  margin-left: .85rem;
+}
+
+.home-update-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .85rem;
+}
+
+.home-update-links a {
+  padding: .4rem .75rem;
+  border: 1px solid var(--home-card-border);
+  border-radius: .55rem;
+  color: var(--home-accent);
+  font-size: .875rem;
+}
+
+.home-update-links a:hover,
+.home-update-links a:focus-visible {
+  background: color-mix(in srgb, var(--home-accent) 10%, transparent);
+}
+
 .home-page .home-footer-row {
   justify-content: flex-end;
   margin-top: 1.5rem !important;

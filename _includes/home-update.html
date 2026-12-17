@@ -1,0 +1,20 @@
+{% assign update_heading_id = include.heading_id | default: 'home-update-title' %}
+<article class="card-wrapper card home-update-card" aria-labelledby="{{ update_heading_id }}">
+  <div class="card-body">
+    <h3 id="{{ update_heading_id }}" class="card-title my-2 mt-md-0">{{ include.update.title | escape }}</h3>
+    <div class="card-text content mt-0 mb-3">
+      <p>{{ include.update.summary | escape }}</p>
+    </div>
+    <div class="post-meta">
+      <i class="far fa-calendar fa-fw me-1" aria-hidden="true"></i>
+      {% include datetime.html date=include.update.date lang=include.lang %}
+      <i class="fas fa-flask fa-fw me-1" aria-hidden="true"></i>
+      <span>{{ include.update.section | escape }}</span>
+    </div>
+    <div class="home-update-links">
+      {% for link in include.update.links %}
+        <a href="{{ link.url | relative_url }}"{% if link.target %} target="{{ link.target | escape }}"{% endif %}>{{ link.title | escape }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</article>
